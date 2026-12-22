@@ -927,7 +927,7 @@ async function ask(question){
   let evidence = [], text = "", error = "", done = null;
   try {
     const res = await fetch("/api/ask", {method:"POST", headers:{"Content-Type":"application/json", ...(code?{"x-access-code":code}:{})},
-      body: JSON.stringify({question, history, role: me.role, images: imgs})});
+      body: JSON.stringify({question, history, role: me.role, name: me.name, images: imgs})});
     if (res.status === 413){ throw Object.assign(new Error("too big"), {tooBig:true}); }
     if (res.status === 401){ code=""; remember("binder-code",""); body.innerHTML = `<div class="banner error"><b>Access code needed</b>Sign in again with your team's code.</div>`; conv.turns.pop(); renderSide(); return; }
     if (!res.ok) throw new Error("HTTP " + res.status);

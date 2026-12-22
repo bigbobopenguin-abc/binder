@@ -51,6 +51,7 @@ class Ask(BaseModel):
     question: str = Field(min_length=2, max_length=500)
     history: list[Turn] = Field(default_factory=list, max_length=12)
     role: Literal[ROLES] | None = None
+    name: str | None = Field(default=None, max_length=40)
     # Photos of the printer or print, resized in the browser (about 300 KB each).
     images: list[Annotated[str, Field(max_length=1_400_000, pattern=PHOTO)]] = Field(
         default_factory=list, max_length=MAX_PHOTOS)
@@ -269,7 +270,7 @@ def ask(body: Ask, x_access_code: str | None = Header(default=None)):
         text = ""
         try:
             if llm.configured() and hits:
-                for chunk in llm.stream_answer(body.question, history, hits, body.role, body.images):
+                for chunk in llm.stream_answer(body.question, history, hits, body.role, body.images, body.name):
                     text += chunk
                     yield json.dumps({"type": "delta", "text": chunk}) + "\n"
             else:
