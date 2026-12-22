@@ -79,7 +79,8 @@ you have permission to publish them.
 | `BINDER_RETRIEVAL` | from evaluation | Force `bm25`, `semantic` or `hybrid` |
 | `BINDER_EFFORT` | `low` | Reasoning effort; `low` keeps replies fast |
 | `BINDER_ACCESS_CODE` | empty | Shared password asked for on the welcome page |
-| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | — | Set by Vercel's Upstash for Redis integration; saves users and history |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | — | Supabase project that saves users and history (see above) |
+| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | — | Optional alternative: Upstash Redis |
 | `LLM_PROVIDER` | `azure_openai` if its key is set | `anthropic` to use Claude (`ANTHROPIC_API_KEY`, `BINDER_MODEL`) |
 
 ## Users and saved history
@@ -89,10 +90,18 @@ set), then **Who's using Binder?**, where people pick or add a user with a role
 (Technician, Operator, Student, Supervisor). Binder adjusts how much detail it
 gives to the role. Each user's conversations are listed in the sidebar.
 
-History is saved in **Upstash Redis** when it is connected: in Vercel, open
-**Storage → Create → Upstash for Redis** (free plan), connect it to this project,
-and redeploy. That adds `KV_REST_API_URL` and `KV_REST_API_TOKEN`. Without it,
-users and history are saved in each person's browser only.
+History is saved in **Supabase** (free plan):
+
+1. Create a project at supabase.com, or in Vercel open **Storage → Supabase** and connect it to this project.
+2. In Supabase, open **SQL Editor → New query**, paste `supabase/schema.sql` and press **Run**.
+   It creates `binder_profiles` and `binder_chats` with row level security on.
+3. In Vercel, **Settings → Environment Variables**, add `SUPABASE_URL` (Project Settings → API → Project URL)
+   and `SUPABASE_SERVICE_ROLE_KEY` (the `service_role` secret key, server only). The Vercel integration adds
+   these for you. Redeploy.
+
+The key stays on the server; the browser never talks to Supabase directly.
+Without Supabase (or Upstash Redis via `KV_REST_API_URL`/`KV_REST_API_TOKEN`), users and history
+are saved in each person's browser only.
 
 Users are a convenience, not accounts: anyone with the access code can pick any
 user. Don't store anything private in questions.

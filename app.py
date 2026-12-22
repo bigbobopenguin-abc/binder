@@ -15,9 +15,9 @@ import secrets
 from pathlib import Path
 
 import time
-from typing import Literal
+from typing import Annotated, Literal
 
-from fastapi import FastAPI, Header, HTTPException
+from fastapi import FastAPI, Header, HTTPException, Path as PathParam
 from fastapi.responses import StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -40,6 +40,7 @@ class Turn(BaseModel):
 
 ROLES = ("Technician", "Operator", "Student", "Supervisor")
 ID = r"^[A-Za-z0-9_-]{6,40}$"
+PathId = Annotated[str, PathParam(pattern=ID)]
 
 
 class Ask(BaseModel):
@@ -137,20 +138,20 @@ def save_profile(body: Profile, x_access_code: str | None = Header(default=None)
 
 
 @app.delete("/api/profiles/{pid}")
-def delete_profile(pid: str, x_access_code: str | None = Header(default=None)):
+def delete_profile(pid: PathId, x_access_code: str | None = Header(default=None)):
     check_code(x_access_code); need_store()
     store.delete_profile(pid)
     return {"ok": True}
 
 
 @app.get("/api/profiles/{pid}/chats")
-def chats(pid: str, x_access_code: str | None = Header(default=None)):
+def chats(pid: PathId, x_access_code: str | None = Header(default=None)):
     check_code(x_access_code); need_store()
     return store.list_chats(pid)
 
 
 @app.get("/api/chats/{cid}")
-def get_chat(cid: str, x_access_code: str | None = Header(default=None)):
+def get_chat(cid: PathId, x_access_code: str | None = Header(default=None)):
     """A saved conversation, with each turn's sources looked up again from the index."""
     check_code(x_access_code); need_store()
     chat = store.get_chat(cid)
@@ -164,7 +165,7 @@ def get_chat(cid: str, x_access_code: str | None = Header(default=None)):
 
 
 @app.put("/api/chats/{cid}")
-def put_chat(cid: str, body: Chat, x_access_code: str | None = Header(default=None)):
+def put_chat(cid: PathId, body: Chat, x_access_code: str | None = Header(default=None)):
     check_code(x_access_code); need_store()
     if not body.turns:
         raise HTTPException(status_code=400, detail="Empty conversation")
@@ -176,7 +177,7 @@ def put_chat(cid: str, body: Chat, x_access_code: str | None = Header(default=No
 
 
 @app.delete("/api/profiles/{pid}/chats/{cid}")
-def delete_chat(pid: str, cid: str, x_access_code: str | None = Header(default=None)):
+def delete_chat(pid: PathId, cid: PathId, x_access_code: str | None = Header(default=None)):
     check_code(x_access_code); need_store()
     store.delete_chat(pid, cid)
     return {"ok": True}
@@ -193,6 +194,7 @@ def status():
         "retrieval_evaluated": evaluated_mode(),
         "needs_code": bool(ACCESS_CODE),
         "storage": store.available(),
+        "storage_backend": store.backend(),
         "passages": len(ix.passages),
         "figures": len(ix.figures),
     }

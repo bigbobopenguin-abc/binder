@@ -170,3 +170,60 @@ def test_role_reaches_the_prompt():
     from binder import llm
     msgs = llm.build_messages("q?", [], [{"file": "f", "where": "p. 1", "authority": "a", "text": "t"}], "Student")
     assert "ASKED BY: a student" in msgs[-1]["content"]
+
+
+def test_bad_ids_in_paths_are_rejected():
+    from fastapi.testclient import TestClient
+    from binder import store
+    import app as binder_app
+    store.use_memory()
+    try:
+        c = TestClient(binder_app.app)
+        assert c.get("/api/chats/x,y").status_code == 422
+        assert c.delete("/api/profiles/abc&id=neq.0").status_code in (404, 422)
+    finally:
+        store._memory = None
+
+
+def test_supabase_backend(monkeypatch):
+    """The Supabase store sends the right PostgREST requests (with a fake server)."""
+    from binder import store, supabase_store as sb
+    monkeypatch.setenv("SUPABASE_URL", "https://example.supabase.co")
+    monkeypatch.setenv("SUPABASE_SERVICE_ROLE_KEY", "test-key")
+    tables = {"binder_profiles": [], "binder_chats": []}
+    calls = []
+
+    def fake(method, table, query=None, body=None, prefer=""):
+        calls.append((method, table, dict(query or {}), prefer))
+        rows = tables[table]
+        q = query or {}
+        match = lambda r: all(str(r.get(k)) == v[3:] for k, v in q.items() if v.startswith("eq."))
+        if method == "POST":
+            rows[:] = [r for r in rows if r["id"] != body["id"]] + [body]; return None
+        if method == "DELETE":
+            if "id" in q and q["id"].startswith("in.("):
+                ids = q["id"][4:-1].split(",")
+                rows[:] = [r for r in rows if r["id"] not in ids]
+            else:
+                gone = [r["id"] for r in rows if match(r)]
+                rows[:] = [r for r in rows if not match(r)]
+                if table == "binder_profiles":
+                    tables["binder_chats"][:] = [c for c in tables["binder_chats"] if c["profile"] not in gone]
+            return None
+        out = [r for r in rows if match(r)]
+        if q.get("order") == "updated.desc":
+            out.sort(key=lambda r: -r["updated"])
+        return out[int(q.get("offset", 0)):]
+
+    monkeypatch.setattr(sb, "_request", fake)
+    assert store.backend() == "supabase"
+    store.save_profile({"id": "u-123456", "name": "A", "role": "Student", "color": "#F2C01D", "created": 1})
+    assert store.get_profile("u-123456")["name"] == "A"
+    for n in range(sb.MAX_CHATS_PER_PROFILE + 2):
+        store.save_chat({"id": f"c-{n:06d}", "profile": "u-123456", "title": "t",
+                         "turns": [{"q": f"q{n}"}], "updated": n})
+    assert len(tables["binder_chats"]) == sb.MAX_CHATS_PER_PROFILE      # oldest trimmed
+    assert store.list_chats("u-123456")[0]["questions"] == [f"q{sb.MAX_CHATS_PER_PROFILE + 1}"]
+    assert all("resolution=merge-duplicates" in c[3] for c in calls if c[0] == "POST")
+    store.delete_profile("u-123456")
+    assert tables == {"binder_profiles": [], "binder_chats": []}
