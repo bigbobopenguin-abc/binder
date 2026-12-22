@@ -1,0 +1,8 @@
+# Keep the original documents and dev files out of the deployment.
+source_docs/
+design/
+scripts/
+tests/
+.env
+.env.*
+__pycache__/

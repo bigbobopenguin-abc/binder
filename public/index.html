@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Binder</title>
+<meta name="description" content="Ask questions about the Original Prusa MK4 manuals. Every answer shows the file and page it came from.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --yellow:#F2C01D; --yellow-dark:#D9A90C; --ink:#1B1B1B; --ink-2:#3A3D40; --muted:#6B6F73;
+  --paper:#FFFFFF; --bubble:#F3F4F3; --line:#E2E3E1; --red:#D7372B; --red-ink:#fff;
+  --amber-bg:#FFF4D6; --amber-line:#E9B634; --blue-bg:#E8F1FB; --blue-line:#7AA7DA;
+  --grey-bg:#F1F1F0; --binder:#2C3134; --binder-2:#3A4044; --label:#F5F1E8;
+  --radius:16px; --font:"Barlow",system-ui,sans-serif; --display:"Barlow Condensed","Arial Narrow",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:400 17px/1.55 var(--font);min-height:100vh;display:flex;flex-direction:column}
+button{font:inherit;color:inherit;cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid #1B6BD6;outline-offset:2px}
+
+/* ---------- header + shelf ---------- */
+header{background:var(--yellow);position:relative;padding:28px 16px 0}
+.head{max-width:1000px;margin:0 auto;display:flex;justify-content:space-between;gap:24px;align-items:flex-start;flex-wrap:wrap}
+h1{font:700 52px/0.95 var(--display);letter-spacing:.01em;margin:0;text-transform:uppercase}
+.tag{margin:8px 0 0;max-width:470px;font-size:17px;color:#2b2610}
+.hint{font:600 15px var(--display);letter-spacing:.03em;margin-top:6px;color:#2b2610}
+.shelf{display:flex;justify-content:center;align-items:flex-end;gap:18px;margin:26px auto 0;max-width:1000px;min-height:210px;padding:0 8px}
+.binder{position:relative;width:86px;height:200px;border:0;padding:12px 10px 0;border-radius:6px 6px 0 0;background:linear-gradient(90deg,var(--binder) 0,var(--binder-2) 50%,var(--binder) 100%);box-shadow:inset 0 -6px 0 rgba(0,0,0,.25);display:flex;flex-direction:column;align-items:center;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.binder:hover{transform:translateY(-6px)}
+.binder.active{transform:translateY(-22px)}
+.binder.sop{background:linear-gradient(90deg,#B92E24,var(--red) 50%,#B92E24)}
+.binder.derived{background:linear-gradient(90deg,#2E3A33,#3B4A41 50%,#2E3A33)}
+.binder .kind{font:700 11px var(--display);letter-spacing:.12em;color:#C9CDD0}
+.binder.sop .kind{color:#FFD9D5}
+.binder .label{margin-top:8px;width:58px;height:128px;background:var(--label);border-radius:3px;display:flex;align-items:center;justify-content:center}
+.binder .label span{writing-mode:vertical-rl;transform:rotate(180deg);font:700 15px var(--display);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.binder .label b{color:var(--red);font-weight:700}
+.binder .ring{width:22px;height:22px;border-radius:50%;border:3px solid #15181A;background:#0E1011;margin-top:12px}
+.binder .tabs{position:absolute;right:-12px;top:20px;display:flex;flex-direction:column;gap:4px;pointer-events:none}
+.binder .tabs i{font:700 11px var(--display);font-style:normal;background:var(--red);color:#fff;padding:2px 6px;border-radius:0 4px 4px 0;box-shadow:0 1px 2px rgba(0,0,0,.25);animation:pop .3s ease both}
+@keyframes pop{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+.hazard{height:14px;background:repeating-linear-gradient(-45deg,var(--ink) 0 12px,var(--yellow) 12px 24px)}
+
+.docinfo{max-width:760px;margin:0 auto;padding:0 16px}
+.docinfo .card{margin-top:16px;border:1px solid var(--line);border-radius:var(--radius);padding:14px 18px;font-size:15.5px;background:#FFFCF1}
+.docinfo h3{margin:0 0 4px;font:700 19px var(--display);letter-spacing:.02em}
+.docinfo p{margin:2px 0}
+.docinfo a{color:#1B5FB0}
+
+/* ---------- chat ---------- */
+main{flex:1;width:100%;max-width:760px;margin:0 auto;padding:22px 16px 180px}
+.msg{display:flex;gap:14px;margin:0 0 20px;align-items:flex-start}
+.avatar{flex:none;width:36px;height:36px;border-radius:9px;background:var(--yellow);display:grid;place-items:center;box-shadow:inset 0 -3px 0 var(--yellow-dark)}
+.avatar::after{content:"";width:14px;height:14px;border-radius:50%;background:var(--ink);border:2px solid #000}
+.bubble{background:var(--bubble);border-radius:4px var(--radius) var(--radius) var(--radius);padding:14px 18px;min-width:0;flex:1}
+.who{font:700 13px var(--display);letter-spacing:.08em;text-transform:uppercase;margin-bottom:2px}
+.bubble p{margin:6px 0}
+.bubble ol,.bubble ul{margin:6px 0;padding-left:22px}
+.bubble li{margin:3px 0}
+.msg.user{justify-content:flex-end}
+.msg.user .bubble{flex:0 1 auto;max-width:85%;background:var(--ink);color:#fff;border-radius:var(--radius) 4px var(--radius) var(--radius)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-size:15px;text-align:left}
+.chip:hover{border-color:var(--ink)}
+.chip small{display:block;color:var(--muted);font-size:12.5px}
+.cite{display:inline-block;border:0;background:var(--red);color:var(--red-ink);font:700 12.5px/1 var(--display);letter-spacing:.03em;padding:4px 7px 3px;border-radius:4px;margin:0 2px;vertical-align:1px;white-space:nowrap}
+.cite.derived{background:#3B4A41}
+.cite:hover{filter:brightness(1.12)}
+.banner{border-left:5px solid;border-radius:8px;padding:8px 12px;margin:2px 0 8px;font-size:15.5px}
+.banner b{font:700 14px var(--display);letter-spacing:.06em;text-transform:uppercase;display:block}
+.banner.conflict{background:var(--amber-bg);border-color:var(--amber-line)}
+.banner.clarify{background:var(--blue-bg);border-color:var(--blue-line)}
+.banner.notfound{background:var(--grey-bg);border-color:#9A9D9F}
+.banner.error{background:#FDECEA;border-color:var(--red)}
+.figs{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-top:12px}
+.fig{border:1px solid var(--line);border-radius:10px;background:#fff;padding:6px;text-align:left}
+.fig img{width:100%;height:140px;object-fit:contain;display:block;background:#fafafa;border-radius:6px}
+.fig span{display:block;font-size:13px;color:var(--ink-2);margin:5px 2px 0;line-height:1.3}
+details.sources{margin-top:12px;border-top:1px solid var(--line);padding-top:8px;font-size:15px}
+details.sources summary{cursor:pointer;color:var(--ink-2);font-weight:500}
+.src{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line)}
+.src:last-child{border-bottom:0}
+.src .meta{font-size:13px;color:var(--muted)}
+.src q{display:block;quotes:none;color:var(--ink-2);font-size:14.5px;margin-top:2px}
+.badge{font:700 11px var(--display);letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;border-radius:4px;background:#E7E8E6;color:var(--ink-2);margin-left:6px}
+.badge.site{background:#FFE1DE;color:#8E1F16}
+.badge.maker{background:#E3EEDF;color:#2D5A22}
+.typing{display:inline-flex;gap:4px;padding:6px 0}
+.typing i{width:7px;height:7px;border-radius:50%;background:#9A9D9F;animation:blink 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes blink{50%{opacity:.25}}
+.status{font-size:14px;color:var(--muted);margin-top:4px}
+
+/* ---------- composer ---------- */
+.dock{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(transparent,#fff 26%);padding:24px 16px 10px}
+form{max-width:760px;margin:0 auto;display:flex;align-items:flex-end;gap:8px;border:1px solid #CFD1CE;border-radius:18px;background:#fff;padding:8px 8px 8px 16px;box-shadow:0 4px 18px rgba(0,0,0,.06)}
+form:focus-within{border-color:var(--ink)}
+textarea{flex:1;border:0;resize:none;font:inherit;padding:7px 0;max-height:140px;outline:none;background:transparent}
+.send{flex:none;width:40px;height:40px;border-radius:12px;border:0;background:var(--ink);color:#fff;display:grid;place-items:center}
+.send:disabled{background:#B9BBB8;cursor:default}
+.foot{max-width:760px;margin:8px auto 0;text-align:center;font-size:12.5px;color:var(--muted)}
+
+/* ---------- page viewer ---------- */
+dialog{border:0;border-radius:14px;padding:0;max-width:min(760px,94vw);width:100%;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(20,20,20,.55)}
+.dlg-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff}
+.dlg-head h2{margin:0;font:700 20px var(--display);letter-spacing:.02em}
+.dlg-head .x{border:0;background:var(--bubble);border-radius:8px;width:36px;height:36px;font-size:20px}
+.dlg-body{padding:14px 16px 18px;max-height:78vh;overflow:auto}
+.dlg-body img{width:100%;border:1px solid var(--line);border-radius:6px;display:block}
+.page{position:relative}
+.mark{position:absolute;background:rgba(255,214,10,.45);mix-blend-mode:multiply;border-radius:2px;margin:-2px -3px;padding:2px 3px;box-sizing:content-box;animation:hl .6s ease both}
+@keyframes hl{from{opacity:0}to{opacity:1}}
+.hl-note{display:flex;align-items:center;gap:8px;font-size:14.5px;color:var(--ink-2)}
+.swatch{width:26px;height:14px;background:rgba(255,214,10,.7);border-radius:2px}
+.dlg-body pre{white-space:pre-wrap;font:15px/1.5 var(--font);background:var(--bubble);padding:12px;border-radius:8px}
+.dlg-body a{color:#1B5FB0}
+#codeDlg form{border:0;box-shadow:none;padding:16px;flex-direction:column;align-items:stretch}
+#codeDlg input{font:inherit;padding:10px 12px;border:1px solid #CFD1CE;border-radius:10px}
+#codeDlg button{padding:10px;border:0;border-radius:10px;background:var(--ink);color:#fff}
+
+@media (max-width:640px){
+  h1{font-size:40px}
+  .hint{display:none}
+  .shelf{gap:10px;min-height:160px}
+  .binder{width:64px;height:150px;padding-top:9px}
+  .binder .label{width:44px;height:92px}
+  .binder .label span{font-size:12px}
+  .binder .ring{width:16px;height:16px;margin-top:9px}
+  .binder .tabs{right:-8px}
+  .msg{gap:10px}
+  .avatar{width:30px;height:30px}
+  .bubble{padding:12px 14px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="head">
+    <div>
+      <h1>Binder</h1>
+      <p class="tag">Ask about the Original Prusa MK4. Every answer shows the file and page it came from.</p>
+    </div>
+    <div class="hint">Click a binder to see what's inside</div>
+  </div>
+  <div class="shelf" id="shelf" aria-label="Documents Binder searches"></div>
+  <div class="hazard"></div>
+</header>
+<div class="docinfo" id="docinfo"></div>
+
+<main id="chat" aria-live="polite"></main>
+
+<div class="dock">
+  <form id="ask">
+    <textarea id="q" rows="1" placeholder="Ask Binder a question" aria-label="Your question" maxlength="500"></textarea>
+    <button class="send" id="send" type="submit" aria-label="Send" disabled>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+    </button>
+  </form>
+  <div class="foot">Information only: Binder does not control the printer or approve repairs. Take safety questions to your supervisor.</div>
+</div>
+
+<dialog id="viewer">
+  <div class="dlg-head"><h2 id="vTitle"></h2><button class="x" id="vClose" aria-label="Close">×</button></div>
+  <div class="dlg-body" id="vBody"></div>
+</dialog>
+
+<dialog id="codeDlg">
+  <form method="dialog" id="codeForm">
+    <h2 style="margin:0;font:700 22px var(--display)">Enter the access code</h2>
+    <p style="margin:0;color:var(--muted)">Your team shared this code with you.</p>
+    <input id="codeInput" type="password" autocomplete="off" required>
+    <button type="submit">Continue</button>
+  </form>
+</dialog>
+
+<script>
+const DOCS = {
+  "MK4_Handbook_1.02.pdf": {short:"Handbook", kind:"PDF", cls:"", label:["MK4","Handbook"],
+    about:"Manufacturer handbook, version 1.02 (Prusa Research, 30 May 2023). 66 pages. Binder's main source.",
+    url:"https://bpb-us-e1.wpmucdn.com/sites.psu.edu/dist/4/99784/files/2024/01/prusa3d_manual_mk4_en_1_02.pdf"},
+  "PrusaMK4_SOP.pdf": {short:"SOP", kind:"PDF", cls:"sop", label:["Site","SOP"],
+    about:"Standard operating procedure from Penn State Abington, USA (30 Dec 2023). 6 pages. Its contacts and local rules apply to that workshop only.",
+    url:"https://bpb-us-e1.wpmucdn.com/sites.psu.edu/dist/4/99784/files/2024/01/PrusaMK4_SOP.pdf"},
+  "MK4_Quick_Guide_Derived.docx": {short:"Quick guide", kind:"DOCX", cls:"derived", label:["Quick","Guide"],
+    about:"Short Word guide our team made from the handbook, with page references. Used to test Word files."},
+  "MK4_Maintenance_Extract.xlsx": {short:"Maintenance", kind:"XLSX", cls:"derived", label:["Maint.","Sheet"],
+    about:"Spreadsheet our team made from the handbook: seven maintenance entries with source pages. Used to test Excel files."},
+};
+const EXAMPLES = [
+  ["How do I clean the textured print sheet?", "steps + figure"],
+  ["Can I print from an SD card?", "the two documents disagree"],
+  ["How do I load filament?", "shows the handbook figure"],
+  ["What temperature should I print at?", "Binder asks which material"],
+  ["Who do I call in an emergency?", "site-specific answer"],
+];
+
+const $ = s => document.querySelector(s);
+const chat = $("#chat"), q = $("#q"), send = $("#send");
+let history = [], busy = false, status = {llm:false, needs_code:false};
+let code = (()=>{try{return sessionStorage.getItem("binder-code")||""}catch{return ""}})();
+
+/* ---------- shelf ---------- */
+const shelf = $("#shelf"), binders = {};
+for (const [file, d] of Object.entries(DOCS)) {
+  const b = document.createElement("button");
+  b.className = "binder " + d.cls;
+  b.setAttribute("aria-label", `${d.short} (${d.kind}): show details`);
+  b.innerHTML = `<span class="kind">${d.kind}</span><span class="label"><span><b>${d.label[0]}</b> ${d.label[1]}</span></span><span class="ring"></span><span class="tabs"></span>`;
+  b.onclick = () => showDoc(file);
+  shelf.appendChild(b);
+  binders[file] = b;
+}
+let openDoc = null;
+function showDoc(file){
+  const box = $("#docinfo");
+  if (openDoc === file){ box.innerHTML=""; openDoc=null; return; }
+  openDoc = file;
+  const d = DOCS[file];
+  box.innerHTML = `<div class="card"><h3>${file}</h3><p>${d.about}</p>${d.url?`<p><a href="${d.url}" target="_blank" rel="noopener">Open the original PDF ↗</a></p>`:""}</div>`;
+}
+function pullBinders(evidence, cited){
+  for (const b of Object.values(binders)){ b.classList.remove("active"); b.querySelector(".tabs").innerHTML=""; }
+  const pages = {};
+  for (const id of cited){
+    const e = evidence.find(x=>x.id===id); if(!e) continue;
+    (pages[e.file] ||= new Set()).add(e.page ? "p."+e.page : (e.file.endsWith("xlsx")?"row":"sec."));
+  }
+  for (const [file,set] of Object.entries(pages)){
+    const b = binders[file]; if(!b) continue;
+    b.classList.add("active");
+    b.querySelector(".tabs").innerHTML = [...set].slice(0,4).map(t=>`<i>${t}</i>`).join("");
+  }
+}
+
+/* ---------- rendering ---------- */
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function inline(s){ return esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/(^|\W)\*(\S.*?\S|\S)\*(?=\W|$)/g,"$1<i>$2</i>"); }
+function md(text){
+  const lines = text.split("\n"); let html="", list=null;
+  const close = ()=>{ if(list){ html += `</${list}>`; list=null; } };
+  for (const raw of lines){
+    const l = raw.trim();
+    let m;
+    if ((m = l.match(/^(\d+)[.)]\s+(.*)/))){ if(list!=="ol"){close(); html+="<ol>"; list="ol";} html+=`<li>${inline(m[2])}</li>`; }
+    else if ((m = l.match(/^[-*•]\s+(.*)/))){ if(list!=="ul"){close(); html+="<ul>"; list="ul";} html+=`<li>${inline(m[1])}</li>`; }
+    else if (!l){ close(); }
+    else { close(); html += `<p>${inline(l)}</p>`; }
+  }
+  close(); return html;
+}
+const FLAGS = {
+  CONFLICT:["conflict","The documents disagree","Both sources are shown. For what the printer can do, the manufacturer handbook wins."],
+  CLARIFY:["clarify","Binder needs one more detail",""],
+  NOT_FOUND:["notfound","Not in the documents","Binder won't guess. Check with your supervisor or the manufacturer."],
+};
+function renderAnswer(text, evidence, valid){
+  let flags = [];
+  text = text.replace(/\[(CONFLICT|CLARIFY|NOT_FOUND)\]\s*/g, (_,f)=>{ if(!flags.includes(f)) flags.push(f); return ""; });
+  let html = flags.map(f=>`<div class="banner ${FLAGS[f][0]}"><b>${FLAGS[f][1]}</b>${FLAGS[f][2]}</div>`).join("");
+  html += md(text);
+  // citation chips: [E3] -> "Handbook · p. 59"
+  html = html.replace(/\[E(\d+)\]/g, (all, n) => {
+    const e = evidence.find(x=>x.id==="E"+n);
+    if (!e || (valid && !valid.includes(e.id))) return "";
+    const d = DOCS[e.file] || {short:e.file, cls:""};
+    const where = e.page ? "p. "+e.page : e.where.replace(/^section /,"").replace(/^sheet /,"");
+    return `<button class="cite ${d.cls==="derived"?"derived":""}" data-e="${e.id}" title="${esc(e.file+', '+e.where)}">${esc(d.short)} · ${esc(where)}</button>`;
+  });
+  return html;
+}
+function sourcesBlock(evidence, cited){
+  const used = evidence.filter(e=>cited.includes(e.id));
+  if (!used.length) return "";
+  const rows = used.map(e=>{
+    const a = /manufacturer/.test(e.authority) ? "maker" : /SOP/.test(e.authority) ? "site" : "";
+    const label = a==="maker"?"Manufacturer":a==="site"?"US site SOP":"Team extract";
+    return `<div class="src"><button class="cite ${a?"":"derived"}" data-e="${e.id}">${e.id}</button><div><div><b>${esc(e.file)}</b>, ${esc(e.where)}<span class="badge ${a}">${label}</span></div><q>${esc(e.text.replace(/\s+/g," ").slice(0,220))}…</q></div></div>`;
+  }).join("");
+  return `<details class="sources"><summary>Sources used (${used.length})</summary>${rows}</details>`;
+}
+function figuresBlock(figs, evidence){
+  if (!figs.length) return "";
+  return `<div class="figs">${figs.map(f=>`<button class="fig" data-fig="${esc(f.src)}" data-file="${esc(f.file)}" data-page="${f.page}" data-e="${f.evidence}"><img src="${esc(f.src)}" alt="Figure from ${esc(f.file)} page ${f.page}" loading="lazy"><span>${esc(f.caption)}<br><b>${esc((DOCS[f.file]||{}).short||f.file)} · p. ${f.page}</b></span></button>`).join("")}</div>`;
+}
+
+function addMsg(role, html){
+  const m = document.createElement("div");
+  m.className = "msg " + role;
+  m.innerHTML = role==="user" ? `<div class="bubble">${html}</div>`
+    : `<div class="avatar" aria-hidden="true"></div><div class="bubble"><div class="who">Binder</div><div class="body">${html}</div></div>`;
+  chat.appendChild(m);
+  if (role === "user" || chat.children.length > 1) m.scrollIntoView({block:"end", behavior:"smooth"});
+  return m;
+}
+
+function welcome(){
+  const chips = EXAMPLES.map(([t,s])=>`<button class="chip" data-q="${esc(t)}">${esc(t)}<small>${esc(s)}</small></button>`).join("");
+  addMsg("bot", `<p><b>Hi, I'm Binder.</b> I answer questions about the Prusa MK4 using the 4 documents on the shelf.</p>
+  <ol><li><b>Ask</b> in your own words.</li><li><b>I find</b> the right pages. Those binders slide out, with red tabs for the pages.</li>
+  <li><b>I answer</b> with the source next to each fact, like <span class="cite">Handbook · p. 59</span>, plus any picture that helps. Click a source to see the page.</li></ol>
+  <p>If the documents disagree or don't cover your question, I'll say so instead of guessing.</p>
+  <p style="margin-top:10px">Try one:</p><div class="chips">${chips}</div>
+  <div class="status" id="statusLine"></div>`);
+}
+
+/* ---------- viewer ---------- */
+let lastEvidence = {};
+function openEvidence(id, store){
+  const e = store.find(x=>x.id===id); if(!e) return;
+  $("#vTitle").textContent = `${e.file} — ${e.where}`;
+  const link = e.url ? `<p><a href="${e.url}" target="_blank" rel="noopener">Open this page in the original PDF ↗</a></p>` : "";
+  // Yellow marks over the lines Binder used, like a highlighter on the page.
+  const marks = (e.boxes||[]).map(([x0,y0,x1,y1])=>
+    `<span class="mark" style="left:${x0*100}%;top:${y0*100}%;width:${(x1-x0)*100}%;height:${(y1-y0)*100}%"></span>`).join("");
+  const img = e.page_image ? `<div class="page"><img src="${e.page_image}" alt="Page ${e.page} of ${esc(e.file)}">${marks}</div>` : `<pre>${esc(e.text)}</pre>`;
+  const note = marks ? `<p class="hl-note"><span class="swatch"></span>Highlighted: the part of the page this answer used.</p>` : "";
+  $("#vBody").innerHTML = `<p style="margin-top:0">${esc(e.authority)}${/SOP/.test(e.authority)?" — rules and contacts here apply to that US workshop only.":""}</p>${link}${note}${img}`;
+  $("#viewer").showModal();
+  const first = $("#vBody .mark");
+  if (first) { const im = $("#vBody img"); const go = ()=>first.scrollIntoView({block:"center"}); im.complete ? go() : im.addEventListener("load", go, {once:true}); }
+}
+$("#vClose").onclick = ()=>$("#viewer").close();
+$("#viewer").addEventListener("click", ev=>{ if(ev.target.id==="viewer") $("#viewer").close(); });
+chat.addEventListener("click", ev=>{
+  const chip = ev.target.closest(".chip"); if (chip){ ask(chip.dataset.q); return; }
+  const c = ev.target.closest("[data-e]"); if (!c) return;
+  const msg = c.closest(".msg"); openEvidence(c.dataset.e, lastEvidence[msg.dataset.turn] || []);
+});
+
+/* ---------- asking ---------- */
+async function ask(question){
+  question = question.trim();
+  if (!question || busy) return;
+  if (status.needs_code && !code){ await askCode(); if(!code) return; }
+  busy = true; send.disabled = true; q.value = ""; grow();
+  addMsg("user", esc(question));
+  const m = addMsg("bot", `<span class="typing" aria-label="Binder is searching"><i></i><i></i><i></i></span>`);
+  const turn = String(Date.now()); m.dataset.turn = turn;
+  const body = m.querySelector(".body");
+  let evidence = [], text = "", error = "";
+  try {
+    const res = await fetch("/api/ask", {method:"POST", headers:{"Content-Type":"application/json", ...(code?{"x-access-code":code}:{})},
+      body: JSON.stringify({question, history})});
+    if (res.status === 401){ code=""; try{sessionStorage.removeItem("binder-code")}catch{}; body.innerHTML = `<div class="banner error"><b>Access code needed</b>Ask your team for the code, then try again.</div>`; status.needs_code=true; return; }
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const reader = res.body.getReader(), dec = new TextDecoder(); let buf = "";
+    for(;;){
+      const {value, done} = await reader.read(); if (done) break;
+      buf += dec.decode(value, {stream:true});
+      let i; while ((i = buf.indexOf("\n")) >= 0){
+        const line = buf.slice(0,i); buf = buf.slice(i+1); if(!line.trim()) continue;
+        const ev = JSON.parse(line);
+        if (ev.type==="evidence"){ evidence = ev.evidence; lastEvidence[turn] = evidence; }
+        else if (ev.type==="delta"){ text += ev.text; body.innerHTML = renderAnswer(text, evidence, null); }
+        else if (ev.type==="error"){ error = ev.message; }
+        else if (ev.type==="done"){
+          let html = renderAnswer(text, evidence, ev.cited);
+          if (error) html += `<div class="banner error"><b>Answer service unavailable</b>${esc(error)}</div>`;
+          html += figuresBlock(ev.figures, evidence);
+          html += sourcesBlock(evidence, ev.cited.length ? ev.cited : (error ? evidence.slice(0,3).map(e=>e.id) : []));
+          body.innerHTML = html;
+          pullBinders(evidence, ev.cited);
+        }
+      }
+    }
+    history.push({role:"user", content:question}, {role:"assistant", content:text.replace(/\[E\d+\]/g,"").slice(0,3000)});
+    history = history.slice(-8);
+  } catch (err){
+    body.innerHTML = `<div class="banner error"><b>Couldn't reach Binder</b>Check your connection and try again.</div>`;
+  } finally {
+    busy = false; send.disabled = !q.value.trim();
+    m.scrollIntoView({block:"end", behavior:"smooth"});
+  }
+}
+function askCode(){
+  return new Promise(resolve=>{
+    const dlg = $("#codeDlg"); dlg.showModal();
+    $("#codeForm").onsubmit = ()=>{ code = $("#codeInput").value.trim(); try{sessionStorage.setItem("binder-code",code)}catch{}; resolve(); };
+    dlg.onclose = ()=>resolve();
+  });
+}
+function grow(){ q.style.height="auto"; q.style.height=Math.min(q.scrollHeight,140)+"px"; }
+q.addEventListener("input", ()=>{ grow(); send.disabled = busy || !q.value.trim(); });
+q.addEventListener("keydown", ev=>{ if(ev.key==="Enter" && !ev.shiftKey){ ev.preventDefault(); ask(q.value); } });
+$("#ask").addEventListener("submit", ev=>{ ev.preventDefault(); ask(q.value); });
+
+welcome();
+fetch("/api/status").then(r=>r.json()).then(s=>{
+  status = s;
+  if (!s.llm) $("#statusLine").textContent = "AI answers are off on this server, so Binder will show the matching passages instead.";
+}).catch(()=>{});
+</script>
+</body>
+</html>
