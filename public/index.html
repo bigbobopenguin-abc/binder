@@ -659,6 +659,7 @@ $("#welcomeForm").addEventListener("submit", async ev=>{
     catch { $("#welcomeErr").textContent = "That code didn't work. Check it with your team."; return; }
     code = typed; remember("binder-code", code);
   }
+  try{ sessionStorage.setItem("binder-session","1"); }catch{}
   showPicker();
 });
 
@@ -696,7 +697,7 @@ $("#pickGrid").addEventListener("click", async ev=>{
   if (t && !managing){ const p = $("#pickGrid")._list.find(x=>x.id===t.dataset.pid); if (p) enterApp(p); }
 });
 $("#manageBtn").onclick = ()=>{ managing = !managing; $("#manageBtn").textContent = managing ? "Done" : "Manage users"; renderPicker(); };
-$("#signOut").onclick = ()=>{ code = ""; remember("binder-code",""); remember("binder-profile",""); me = null; showWelcome(); };
+$("#signOut").onclick = ()=>{ code = ""; remember("binder-code",""); remember("binder-profile",""); try{ sessionStorage.removeItem("binder-session"); }catch{} me = null; showWelcome(); };
 
 function openProfileForm(){
   const f = $("#profileForm"); f.reset(); f.hidden = false;
@@ -865,14 +866,18 @@ fetch("/api/status").then(r=>r.json()).catch(()=>({})).then(async s=>{
     <div><b>Answers:</b> ${s.llm ? esc(s.model) : "off (passages only)"}</div>
     <div><b>History:</b> ${s.storage ? "saved in the database" : "saved in this browser"}</div>
     <div>${s.passages} passages · 6 documents</div>`;
+  // Each new visit starts at the welcome page. A reload in the same tab keeps your place.
   const signedIn = !status.needs_code || code;
-  const saved = recall("binder-profile");
-  if (signedIn && saved){
-    try { const p = (await Store.profiles()).find(x=>x.id===saved); if (p){ enterApp(p); return; } }
-    catch (e){ if (e.status===401){ code=""; remember("binder-code",""); } }
+  const inSession = (()=>{ try{ return sessionStorage.getItem("binder-session") || ""; }catch{ return ""; } })();
+  if (signedIn && inSession){
+    const saved = recall("binder-profile");
+    try {
+      const p = saved && (await Store.profiles()).find(x=>x.id===saved);
+      if (p){ enterApp(p); return; }
+      showPicker(); return;
+    } catch (e){ if (e.status===401){ code=""; remember("binder-code",""); } }
   }
-  if (signedIn && recall("binder-welcomed")) showPicker(); else showWelcome();
-  remember("binder-welcomed", "1");
+  showWelcome();
 });
 </script>
 </body>
