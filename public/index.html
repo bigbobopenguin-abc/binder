@@ -88,6 +88,8 @@ details.sources{margin-top:12px;border-top:1px solid var(--line);padding-top:8px
 details.sources summary{cursor:pointer;color:var(--ink-2);font-weight:500}
 .src{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line)}
 .src:last-child{border-bottom:0}
+/* Long links or file names (e.g. a URL in the SOP) must wrap, or phones zoom the whole page out */
+.msg .body,.msg .bubble,.src>div,.src q{min-width:0;overflow-wrap:anywhere}
 .src .meta{font-size:13px;color:var(--muted)}
 .src q{display:block;quotes:none;color:var(--ink-2);font-size:14.5px;margin-top:2px}
 .badge{font:700 11px var(--display);letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;border-radius:4px;background:#E7E8E6;color:var(--ink-2);margin-left:6px}
