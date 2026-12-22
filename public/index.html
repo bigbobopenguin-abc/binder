@@ -404,6 +404,9 @@ body.panel-open .panel-btn,body:not([data-screen="app"]) .panel-btn{display:none
 .wb{transition:transform .3s var(--spring)}
 .wb:hover{transform:rotate(181.5deg) translateY(10px)}
 .welcome .hazard{animation:stripes 3s linear infinite;background-size:34px 34px}
+/* the header stripe rolls slowly, and speeds up while Binder is answering */
+header .hazard{background-size:34px 34px;animation:stripes 4s linear infinite}
+body.thinking header .hazard{animation-duration:1s}
 .w-go{transition:transform .15s var(--spring),box-shadow .15s}
 .w-go:hover{transform:translateY(-2px)}
 .w-go:active{transform:translateY(1px) scale(.98)}
@@ -1310,7 +1313,7 @@ async function ask(question){
   if (!question && imgs.length) question = PHOTO_ONLY;   // photo sent on its own: ask neutrally, show no text
   if (!question || busy || !me) return;
   send.classList.remove("fly"); void send.offsetWidth; send.classList.add("fly");
-  busy = true; send.disabled = true; q.value = ""; grow(); q.placeholder = "Ask, or add a photo";
+  busy = true; document.body.classList.add("thinking"); send.disabled = true; q.value = ""; grow(); q.placeholder = "Ask, or add a photo";
   photos = []; renderShots();
   const conv = cur, i = conv.turns.length, turn = conv.id + "-" + i;
   const thumbs = imgs.length ? `<div class="uphotos">${imgs.map((src,j)=>`<img src="${src}" alt="Your photo ${j+1}">`).join("")}</div>` : "";
@@ -1357,7 +1360,7 @@ async function ask(question){
       ? `<div class="banner error"><b>Photos too large</b>Try fewer photos or smaller ones.</div>`
       : `<div class="banner error"><b>Couldn't reach Binder</b>Check your connection and try again.</div>`;
   } finally {
-    busy = false; send.disabled = !q.value.trim() && !photos.length;
+    busy = false; document.body.classList.remove("thinking"); send.disabled = !q.value.trim() && !photos.length;
     m.scrollIntoView({block:"end", behavior:"smooth"});
   }
 }
