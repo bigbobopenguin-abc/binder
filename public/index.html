@@ -7,14 +7,15 @@
 <meta name="description" content="Ask questions about the Original Prusa MK4 manuals. Every answer shows the file and page it came from.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800&family=Big+Shoulders+Stencil+Display:wght@800&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2040%2040%22%3E%3Crect%20x%3D%223%22%20y%3D%224%22%20width%3D%2228%22%20height%3D%2232%22%20rx%3D%224%22%20fill%3D%22%23F2C01D%22/%3E%3Crect%20x%3D%2229%22%20y%3D%229%22%20width%3D%228%22%20height%3D%229%22%20rx%3D%222%22%20fill%3D%22%23D7372B%22/%3E%3Crect%20x%3D%229%22%20y%3D%224%22%20width%3D%223%22%20height%3D%2232%22%20fill%3D%22%231B1B1B%22%20opacity%3D%22.85%22/%3E%3Ccircle%20cx%3D%2210.5%22%20cy%3D%2213%22%20r%3D%223%22%20fill%3D%22none%22%20stroke%3D%22%231B1B1B%22%20stroke-width%3D%222%22/%3E%3Ccircle%20cx%3D%2210.5%22%20cy%3D%2227%22%20r%3D%223%22%20fill%3D%22none%22%20stroke%3D%22%231B1B1B%22%20stroke-width%3D%222%22/%3E%3C/svg%3E">
 <style>
 :root{
   --yellow:#F2C01D; --yellow-dark:#D9A90C; --ink:#1B1B1B; --ink-2:#3A3D40; --muted:#6B6F73;
   --paper:#FFFFFF; --bubble:#F3F4F3; --line:#E2E3E1; --red:#D7372B; --red-ink:#fff;
   --amber-bg:#FFF4D6; --amber-line:#E9B634; --blue-bg:#E8F1FB; --blue-line:#7AA7DA;
   --grey-bg:#F1F1F0; --binder:#2C3134; --binder-2:#3A4044; --label:#F5F1E8;
-  --radius:16px; --font:"Barlow",system-ui,sans-serif; --display:"Barlow Condensed","Arial Narrow",sans-serif;
+  --radius:16px; --font:"Public Sans",system-ui,sans-serif; --display:"Big Shoulders Display","Arial Narrow",sans-serif; --stencil:"Big Shoulders Stencil Display","Big Shoulders Display","Arial Narrow",sans-serif;
 }
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -57,8 +58,7 @@ h1{font:700 52px/0.95 var(--display);letter-spacing:.01em;margin:0;text-transfor
 /* ---------- chat ---------- */
 main{flex:1;width:100%;max-width:760px;margin:0 auto;padding:22px 16px 180px}
 .msg{display:flex;gap:14px;margin:0 0 20px;align-items:flex-start}
-.avatar{flex:none;width:36px;height:36px;border-radius:9px;background:var(--yellow);display:grid;place-items:center;box-shadow:inset 0 -3px 0 var(--yellow-dark)}
-.avatar::after{content:"";width:14px;height:14px;border-radius:50%;background:var(--ink);border:2px solid #000}
+.avatar{flex:none;width:36px;height:36px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2040%2040%22%3E%3Crect%20x%3D%223%22%20y%3D%224%22%20width%3D%2228%22%20height%3D%2232%22%20rx%3D%224%22%20fill%3D%22%23F2C01D%22/%3E%3Crect%20x%3D%2229%22%20y%3D%229%22%20width%3D%228%22%20height%3D%229%22%20rx%3D%222%22%20fill%3D%22%23D7372B%22/%3E%3Crect%20x%3D%229%22%20y%3D%224%22%20width%3D%223%22%20height%3D%2232%22%20fill%3D%22%231B1B1B%22%20opacity%3D%22.85%22/%3E%3Ccircle%20cx%3D%2210.5%22%20cy%3D%2213%22%20r%3D%223%22%20fill%3D%22none%22%20stroke%3D%22%231B1B1B%22%20stroke-width%3D%222%22/%3E%3Ccircle%20cx%3D%2210.5%22%20cy%3D%2227%22%20r%3D%223%22%20fill%3D%22none%22%20stroke%3D%22%231B1B1B%22%20stroke-width%3D%222%22/%3E%3C/svg%3E") center/contain no-repeat}
 .bubble{background:var(--bubble);border-radius:4px var(--radius) var(--radius) var(--radius);padding:14px 18px;min-width:0;flex:1}
 .who{font:700 13px var(--display);letter-spacing:.08em;text-transform:uppercase;margin-bottom:2px}
 .bubble p{margin:6px 0}
@@ -296,6 +296,15 @@ body[data-screen="welcome"], body[data-screen="picker"]{padding-left:0!important
   .bubble{padding:12px 14px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* big headings and the wordmark use the stencil cut */
+header h1,.w-title,.p-title,.side-brand,.p-brand,.pform h2{font-family:var(--stencil);font-weight:800;letter-spacing:.03em}
+/* Big Shoulders runs narrow: keep small text readable */
+.cite{font:600 12px/1 var(--font)!important;letter-spacing:0!important;padding:4px 6px 3px!important}
+.who{font-weight:800;font-size:14px}
+.uav{font-weight:800}
+.w-go,.newq,.pf-btns .w-go{font-weight:800;letter-spacing:.08em}
+.side-h,.pf-l,.w-code label,.w-kicker{font-weight:800}
 </style>
 </head>
 <body>
