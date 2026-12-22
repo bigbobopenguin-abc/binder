@@ -109,6 +109,19 @@ details.sources summary{cursor:pointer;color:var(--ink-2);font-weight:500}
 .dock{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(transparent,#fff 26%);padding:24px 16px 10px}
 form{max-width:760px;margin:0 auto;display:flex;align-items:flex-end;gap:8px;border:1px solid #CFD1CE;border-radius:18px;background:#fff;padding:8px 8px 8px 16px;box-shadow:0 4px 18px rgba(0,0,0,.06)}
 form:focus-within{border-color:var(--ink)}
+#ask{padding-left:8px}
+.attach{flex:none;width:40px;height:40px;border-radius:12px;border:0;background:transparent;color:var(--ink-2);display:grid;place-items:center}
+.attach:hover{background:var(--bubble)}
+.shots{max-width:760px;margin:0 auto 8px;display:flex;gap:8px;flex-wrap:wrap}
+.shot{position:relative;width:64px;height:64px;border-radius:10px;overflow:hidden;border:1px solid #CFD1CE;background:#fff}
+.shot img{width:100%;height:100%;object-fit:cover;display:block}
+.shot button{position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.7);color:#fff;font-size:14px;line-height:1;display:grid;place-items:center}
+.shot-note{align-self:center;font-size:13.5px;color:var(--muted)}
+.msg .uphotos{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-bottom:6px}
+.msg .uphotos img{width:120px;height:120px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
+.photo-tag{display:inline-block;font-size:13px;opacity:.8;margin-right:6px}
+.seen{font-size:14px;color:var(--muted);margin:6px 0 0}
+.seen b{color:var(--ink-2)}
 #q:focus-visible{outline:none}
 textarea{flex:1;border:0;resize:none;font:inherit;padding:7px 0;max-height:140px;outline:none;background:transparent}
 .send{flex:none;width:40px;height:40px;border-radius:12px;border:0;background:var(--ink);color:#fff;display:grid;place-items:center}
@@ -379,8 +392,13 @@ header h1,.w-title,.p-title,.side-brand,.p-brand,.pform h2{font-family:var(--ste
 <main id="chat" aria-live="polite"></main>
 
 <div class="dock">
+  <div class="shots" id="shots" hidden></div>
   <form id="ask">
-    <textarea id="q" rows="1" placeholder="Ask Binder a question" aria-label="Your question" maxlength="500"></textarea>
+    <button class="attach" id="attach" type="button" aria-label="Add a photo of your printer or print" title="Add a photo (up to 3)">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>
+    </button>
+    <input type="file" id="photoInput" accept="image/*" multiple hidden>
+    <textarea id="q" rows="1" placeholder="Ask, or add a photo" aria-label="Your question" maxlength="500"></textarea>
     <button class="send" id="send" type="submit" aria-label="Send" disabled>
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
     </button>
@@ -620,7 +638,7 @@ const Store = {
   },
   async saveChat(chat){
     if (this.remote){
-      const turns = chat.turns.map(t=>({q:t.q, text:t.text, mode:t.mode, cited:t.cited, error:t.error, figures:t.figures, notes:t.notes||[],
+      const turns = chat.turns.map(t=>({q:t.q, text:t.text, mode:t.mode, cited:t.cited, error:t.error, figures:t.figures, notes:t.notes||[], photos:t.photos||0, seen:t.seen||"",
         ev:t.evidence.map(e=>({pid:e.pid, found_by:e.found_by||{}}))}));
       return api("/api/chats/"+chat.id, {method:"PUT", body:JSON.stringify({profile:chat.profile, title:chat.title, turns})});
     }
@@ -773,6 +791,7 @@ function answerHtml(t){
   modeUsed = t.mode || modeUsed;
   let html = renderAnswer(t.text, t.evidence, t.cited);
   if (t.error) html += `<div class="banner error"><b>Answer service unavailable</b>${esc(t.error)}</div>`;
+  if (t.photos && t.seen) html += `<p class="seen"><b>Binder saw:</b> ${esc(t.seen)}</p>`;
   for (const n of (t.notes||[])) html += `<div class="banner safety"><b>Safety note for Singapore</b>${esc(n)}</div>`;
   html += figuresBlock(t.figures||[], t.evidence);
   html += sourcesBlock(t.evidence, t.cited.length ? t.cited : (t.error ? t.evidence.slice(0,3).map(e=>e.id) : []));
@@ -789,7 +808,7 @@ async function openSaved(cid, index){
     chat.innerHTML = ""; lastEvidence = {}; closePanel();
     welcome(); setStatusLine();
     c.turns.forEach((t,i)=>{
-      addMsg("user", esc(t.q), true).dataset.turn = cid+"-"+i;
+      addMsg("user", (t.photos ? `<span class="photo-tag">📷 ${t.photos} photo${t.photos>1?"s":""} (not saved)</span><br>` : "") + esc(t.q), true).dataset.turn = cid+"-"+i;
       const m = addMsg("bot", answerHtml(t), true); m.dataset.turn = cid+"-"+i; lastEvidence[m.dataset.turn] = t.evidence;
     });
     const last = c.turns[c.turns.length-1]; if (last) pullBinders(last.evidence, last.cited);
@@ -813,23 +832,64 @@ $("#sideList").addEventListener("click", async ev=>{
 $("#menuBtn").onclick = ()=>document.body.classList.toggle("side-open");
 $("#sideScrim").onclick = closeSide;
 
+/* ---------- photos ---------- */
+// Photos are shrunk in the browser (longest side 1280 px, JPEG) so three fit in one request.
+// They are sent with the question but never saved to the database.
+let photos = [];
+const MAX_PHOTOS = 3;
+function shrink(file){
+  return new Promise((resolve, reject)=>{
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = ()=>{
+      const k = Math.min(1, 1280 / Math.max(img.width, img.height));
+      const c = document.createElement("canvas"); c.width = Math.round(img.width*k); c.height = Math.round(img.height*k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); resolve(c.toDataURL("image/jpeg", 0.82));
+    };
+    img.onerror = ()=>{ URL.revokeObjectURL(url); reject(new Error("not an image")); };
+    img.src = url;
+  });
+}
+function renderShots(){
+  const box = $("#shots");
+  box.hidden = !photos.length;
+  box.innerHTML = photos.map((src,i)=>`<div class="shot"><img src="${src}" alt="Photo ${i+1}"><button type="button" data-rm="${i}" aria-label="Remove photo ${i+1}">×</button></div>`).join("")
+    + (photos.length ? `<span class="shot-note">${photos.length}/${MAX_PHOTOS} photos · Binder will look at ${photos.length>1?"them":"it"} with your question</span>` : "");
+  send.disabled = busy || (!q.value.trim() && !photos.length);
+}
+$("#attach").onclick = ()=>{ if (!busy) $("#photoInput").click(); };
+$("#photoInput").addEventListener("change", async ev=>{
+  for (const f of [...ev.target.files].slice(0, MAX_PHOTOS - photos.length)){
+    try { photos.push(await shrink(f)); } catch {}
+  }
+  ev.target.value = ""; renderShots(); q.focus();
+});
+$("#shots").addEventListener("click", ev=>{ const b = ev.target.closest("[data-rm]"); if (b){ photos.splice(+b.dataset.rm, 1); renderShots(); } });
+
 /* ---------- asking ---------- */
 async function ask(question){
   question = question.trim();
+  const imgs = photos.slice();
+  if (!question && imgs.length) question = "What went wrong here, and how do I fix it?";
   if (!question || busy || !me) return;
   busy = true; send.disabled = true; q.value = ""; grow();
+  photos = []; renderShots();
   const conv = cur, i = conv.turns.length, turn = conv.id + "-" + i;
-  addMsg("user", esc(question)).dataset.turn = turn;
-  const m = addMsg("bot", `<span class="typing" aria-label="Binder is searching"><i></i><i></i><i></i></span>`);
+  const thumbs = imgs.length ? `<div class="uphotos">${imgs.map((src,j)=>`<img src="${src}" alt="Your photo ${j+1}">`).join("")}</div>` : "";
+  addMsg("user", thumbs + esc(question)).dataset.turn = turn;
+  const m = addMsg("bot", imgs.length
+    ? `<span class="status">Looking at your photo${imgs.length>1?"s":""}…</span> <span class="typing" aria-label="Binder is looking"><i></i><i></i><i></i></span>`
+    : `<span class="typing" aria-label="Binder is searching"><i></i><i></i><i></i></span>`);
   m.dataset.turn = turn;
   if (!conv.title) conv.title = question.slice(0,200);
-  conv.turns.push({q:question, text:"", evidence:[], cited:[], figures:[], error:"", mode:""});
+  conv.turns.push({q:question, text:"", evidence:[], cited:[], figures:[], error:"", mode:"", photos:imgs.length, seen:""});
   renderSide();
   const body = m.querySelector(".body");
   let evidence = [], text = "", error = "", done = null;
   try {
     const res = await fetch("/api/ask", {method:"POST", headers:{"Content-Type":"application/json", ...(code?{"x-access-code":code}:{})},
-      body: JSON.stringify({question, history, role: me.role})});
+      body: JSON.stringify({question, history, role: me.role, images: imgs})});
+    if (res.status === 413){ throw Object.assign(new Error("too big"), {tooBig:true}); }
     if (res.status === 401){ code=""; remember("binder-code",""); body.innerHTML = `<div class="banner error"><b>Access code needed</b>Sign in again with your team's code.</div>`; conv.turns.pop(); renderSide(); return; }
     if (!res.ok) throw new Error("HTTP " + res.status);
     const reader = res.body.getReader(), dec = new TextDecoder(); let buf = "";
@@ -839,7 +899,7 @@ async function ask(question){
       let k; while ((k = buf.indexOf("\n")) >= 0){
         const line = buf.slice(0,k); buf = buf.slice(k+1); if(!line.trim()) continue;
         const ev = JSON.parse(line);
-        if (ev.type==="evidence"){ evidence = ev.evidence; lastEvidence[turn] = evidence; modeUsed = ev.retrieval || modeUsed; conv.turns[i].mode = modeUsed; }
+        if (ev.type==="evidence"){ evidence = ev.evidence; lastEvidence[turn] = evidence; modeUsed = ev.retrieval || modeUsed; conv.turns[i].mode = modeUsed; conv.turns[i].seen = ev.seen || ""; }
         else if (ev.type==="delta"){ text += ev.text; body.innerHTML = renderAnswer(text, evidence, null); }
         else if (ev.type==="error"){ error = ev.message; }
         else if (ev.type==="done"){ done = ev; }
@@ -853,14 +913,16 @@ async function ask(question){
     Store.saveChat(conv).then(refreshSaved).catch(()=>{ body.insertAdjacentHTML("beforeend", `<p class="save-note">Not saved to history (couldn't reach the database).</p>`); });
   } catch (err){
     conv.turns.splice(i, 1); renderSide();
-    body.innerHTML = `<div class="banner error"><b>Couldn't reach Binder</b>Check your connection and try again.</div>`;
+    body.innerHTML = err.tooBig
+      ? `<div class="banner error"><b>Photos too large</b>Try fewer photos or smaller ones.</div>`
+      : `<div class="banner error"><b>Couldn't reach Binder</b>Check your connection and try again.</div>`;
   } finally {
-    busy = false; send.disabled = !q.value.trim();
+    busy = false; send.disabled = !q.value.trim() && !photos.length;
     m.scrollIntoView({block:"end", behavior:"smooth"});
   }
 }
 function grow(){ q.style.height="auto"; q.style.height=Math.min(q.scrollHeight,140)+"px"; }
-q.addEventListener("input", ()=>{ grow(); send.disabled = busy || !q.value.trim(); });
+q.addEventListener("input", ()=>{ grow(); send.disabled = busy || (!q.value.trim() && !photos.length); });
 q.addEventListener("keydown", ev=>{ if(ev.key==="Enter" && !ev.shiftKey){ ev.preventDefault(); ask(q.value); } });
 $("#ask").addEventListener("submit", ev=>{ ev.preventDefault(); ask(q.value); });
 

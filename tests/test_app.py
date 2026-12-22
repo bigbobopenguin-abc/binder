@@ -49,7 +49,7 @@ def test_ask_without_model_returns_passages(monkeypatch):
 def test_fake_citations_are_dropped(monkeypatch):
     monkeypatch.setattr(binder_app.llm, "configured", lambda: True)
     monkeypatch.setattr(binder_app.llm, "stream_answer",
-                        lambda q, h, p, role=None: iter(["Use IPA [E1] and acetone [E99]."]))
+                        lambda q, h, p, role=None, images=None: iter(["Use IPA [E1] and acetone [E99]."]))
     done = lines(client.post("/api/ask", json={"question": "clean textured sheet"}))[-1]
     assert done["cited"] == ["E1"] and done["invalid"] == ["E99"]
 
@@ -245,10 +245,56 @@ def test_done_event_carries_notes(monkeypatch):
     import app as binder_app
     monkeypatch.setattr(binder_app.llm, "configured", lambda: True)
     monkeypatch.setattr(binder_app.llm, "stream_answer",
-                        lambda q, h, p, role=None: iter(["Call 911 [E1]."]))
+                        lambda q, h, p, role=None, images=None: iter(["Call 911 [E1]."]))
     r = TestClient(binder_app.app).post("/api/ask", json={"question": "Who do I call in an emergency?"})
     events = [_json.loads(l) for l in r.text.splitlines() if l.strip()]
     ev = next(e for e in events if e["type"] == "evidence")["evidence"]
     done = next(e for e in events if e["type"] == "done")
     if ev[0]["file"] == "PrusaMK4_SOP.pdf":
         assert done["notes"] and "995" in done["notes"][0]
+
+
+# ---------- photos ----------
+
+TINY_JPEG = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AKp//2Q=="
+
+
+def test_photos_are_validated():
+    from fastapi.testclient import TestClient
+    import app as binder_app
+    c = TestClient(binder_app.app)
+    bad = c.post("/api/ask", json={"question": "what's wrong?", "images": ["javascript:alert(1)"]})
+    assert bad.status_code == 422
+    too_many = c.post("/api/ask", json={"question": "what's wrong?", "images": [TINY_JPEG] * 4})
+    assert too_many.status_code == 422
+
+
+def test_photo_description_drives_search(monkeypatch):
+    from fastapi.testclient import TestClient
+    import json as _json
+    import app as binder_app
+    got = {}
+    monkeypatch.setattr(binder_app.llm, "configured", lambda: True)
+    monkeypatch.setattr(binder_app.llm, "describe_images",
+                        lambda q, imgs: "layer shifting: layers offset sideways halfway up the print")
+    def fake_stream(q, h, p, role=None, images=None):
+        got["images"] = images
+        yield "From your photo: the layers shift halfway up. See [E1]."
+    monkeypatch.setattr(binder_app.llm, "stream_answer", fake_stream)
+    r = TestClient(binder_app.app).post("/api/ask", json={"question": "what went wrong?", "images": [TINY_JPEG]})
+    events = [_json.loads(l) for l in r.text.splitlines() if l.strip()]
+    ev = next(e for e in events if e["type"] == "evidence")
+    assert ev["seen"].startswith("layer shifting")
+    assert any("Layer_Shifting" in e["file"] for e in ev["evidence"][:5])   # the photo found the KB article
+    assert got["images"] == [TINY_JPEG]
+
+
+def test_photo_message_format():
+    from binder import llm
+    msgs = llm.build_messages("q?", [], [{"file": "f", "where": "p. 1", "authority": "a", "text": "t"}],
+                              images=[TINY_JPEG])
+    parts = msgs[-1]["content"]
+    assert parts[0]["type"] == "text" and "From your photo:" in parts[0]["text"]
+    assert parts[1] == {"type": "image_url", "image_url": {"url": TINY_JPEG, "detail": "high"}}
+    claude = llm._to_anthropic_content(parts)
+    assert claude[1]["type"] == "image" and claude[1]["source"]["media_type"] == "image/jpeg"

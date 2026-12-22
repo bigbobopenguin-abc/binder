@@ -43,10 +43,17 @@ ID = r"^[A-Za-z0-9_-]{6,40}$"
 PathId = Annotated[str, PathParam(pattern=ID)]
 
 
+PHOTO = r"^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$"
+MAX_PHOTOS = 3
+
+
 class Ask(BaseModel):
     question: str = Field(min_length=2, max_length=500)
     history: list[Turn] = Field(default_factory=list, max_length=12)
     role: Literal[ROLES] | None = None
+    # Photos of the printer or print, resized in the browser (about 300 KB each).
+    images: list[Annotated[str, Field(max_length=1_400_000, pattern=PHOTO)]] = Field(
+        default_factory=list, max_length=MAX_PHOTOS)
 
 
 def check_code(code: str | None) -> None:
@@ -126,6 +133,8 @@ class SavedTurn(BaseModel):
     cited: list[str] = Field(default_factory=list, max_length=20)
     error: str = Field(default="", max_length=300)
     notes: list[str] = Field(default_factory=list, max_length=3)
+    photos: int = Field(default=0, ge=0, le=3)
+    seen: str = Field(default="", max_length=600)
     ev: list[SavedEvidence] = Field(default_factory=list, max_length=12)
     figures: list[dict] = Field(default_factory=list, max_length=MAX_FIGURES)
 
@@ -236,7 +245,16 @@ def ask(body: Ask, x_access_code: str | None = Header(default=None)):
     # Follow-ups like "what about the satin one?" need the earlier question too.
     prev = next((t["content"] for t in reversed(history) if t["role"] == "user"), "")
     mode = active_mode()
-    hits = ix.search(body.question, TOP_K, mode=mode)
+
+    # With photos: look first, then search the documents with what was seen.
+    seen = ""
+    if body.images and llm.configured():
+        try:
+            seen = llm.describe_images(body.question, body.images)
+        except Exception as exc:
+            print("photo description failed:", type(exc).__name__, exc)
+    query = body.question if not seen or seen.startswith("not a printer photo") else f"{body.question} {seen}"
+    hits = ix.search(query, TOP_K, mode=mode)
     if prev and len(body.question.split()) < 8:
         seen = {h["id"] for h in hits}
         hits += [h for h in ix.search(f"{prev} {body.question}", TOP_K, mode=mode) if h["id"] not in seen]
@@ -247,11 +265,11 @@ def ask(body: Ask, x_access_code: str | None = Header(default=None)):
         mode = hits[0]["mode"]   # what actually ran (hybrid falls back to bm25 if embeddings fail)
 
     def events():
-        yield json.dumps({"type": "evidence", "evidence": evidence, "retrieval": mode}) + "\n"
+        yield json.dumps({"type": "evidence", "evidence": evidence, "retrieval": mode, "seen": seen}) + "\n"
         text = ""
         try:
             if llm.configured() and hits:
-                for chunk in llm.stream_answer(body.question, history, hits, body.role):
+                for chunk in llm.stream_answer(body.question, history, hits, body.role, body.images):
                     text += chunk
                     yield json.dumps({"type": "delta", "text": chunk}) + "\n"
             else:
