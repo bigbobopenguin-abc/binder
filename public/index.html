@@ -964,6 +964,7 @@ let me = null;                 // the selected user
 let cur = null;                // the open conversation {id, profile, title, turns}
 let savedList = [];            // this user's saved conversations (for the sidebar)
 function showScreen(name){
+  if (name !== "app"){ closePanel(); readingSpot = null; document.body.classList.remove("side-open"); }   // the source panel belongs to the chat only
   document.body.dataset.screen = name;
   window.scrollTo(0,0);
 }
