@@ -112,6 +112,9 @@ form:focus-within{border-color:var(--ink)}
 #ask{padding-left:8px}
 .attach{flex:none;width:40px;height:40px;border-radius:12px;border:0;background:transparent;color:var(--ink-2);display:grid;place-items:center}
 .attach:hover{background:var(--bubble)}
+.mic.on{background:var(--red);color:#fff;animation:micpulse 1.2s ease-in-out infinite}
+@keyframes micpulse{50%{box-shadow:0 0 0 6px rgba(215,55,43,.2)}}
+@media (prefers-reduced-motion:reduce){.mic.on{animation:none}}
 .shots{max-width:760px;margin:0 auto 8px;display:flex;gap:8px;flex-wrap:wrap}
 .shot{position:relative;width:64px;height:64px;border-radius:10px;overflow:hidden;border:1px solid #CFD1CE;background:#fff}
 .shot img{width:100%;height:100%;object-fit:cover;display:block}
@@ -398,6 +401,9 @@ header h1,.w-title,.p-title,.side-brand,.p-brand,.pform h2{font-family:var(--ste
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>
     </button>
     <input type="file" id="photoInput" accept="image/*" multiple hidden>
+    <button class="attach mic" id="mic" type="button" aria-label="Speak your question" title="Speak your question" aria-pressed="false" hidden>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+    </button>
     <textarea id="q" rows="1" placeholder="Ask, or add a photo" aria-label="Your question" maxlength="500"></textarea>
     <button class="send" id="send" type="submit" aria-label="Send" disabled>
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
@@ -865,6 +871,39 @@ $("#photoInput").addEventListener("change", async ev=>{
   ev.target.value = ""; renderShots(); q.focus();
 });
 $("#shots").addEventListener("click", ev=>{ const b = ev.target.closest("[data-rm]"); if (b){ photos.splice(+b.dataset.rm, 1); renderShots(); } });
+
+/* ---------- speech to text ---------- */
+// Uses the browser's own speech recognition (Chrome, Edge, Safari). The button stays
+// hidden where it isn't supported, e.g. Firefox. Words go into the box to check before sending.
+(function setupMic(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const btn = $("#mic");
+  if (!SR) return;
+  btn.hidden = false;
+  let rec = null, before = "";
+  function stop(){ if (rec){ rec.stop(); } }
+  function setOn(on){ btn.classList.toggle("on", on); btn.setAttribute("aria-pressed", on); btn.title = on ? "Stop listening" : "Speak your question"; q.placeholder = on ? "Listening… speak now" : "Ask, or add a photo"; }
+  btn.onclick = ()=>{
+    if (rec){ stop(); return; }
+    if (busy) return;
+    rec = new SR();
+    rec.lang = (navigator.language || "en-SG").startsWith("en") ? navigator.language : "en-SG";
+    rec.interimResults = true; rec.continuous = false;
+    before = q.value.trim() ? q.value.trim() + " " : "";
+    rec.onresult = ev=>{
+      let said = "";
+      for (const r of ev.results) said += r[0].transcript;
+      q.value = (before + said).slice(0, 500); grow();
+      send.disabled = busy || (!q.value.trim() && !photos.length);
+    };
+    rec.onerror = ev=>{
+      if (ev.error === "not-allowed" || ev.error === "service-not-allowed")
+        alert("Binder can't use the microphone. Allow microphone access for this site in your browser settings.");
+    };
+    rec.onend = ()=>{ rec = null; setOn(false); q.focus(); };
+    try { rec.start(); setOn(true); } catch { rec = null; }
+  };
+})();
 
 /* ---------- asking ---------- */
 async function ask(question){
