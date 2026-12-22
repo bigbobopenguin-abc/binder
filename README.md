@@ -29,45 +29,6 @@ EG2A57 AI Engineering Project, team 67ATE9.
 
 Without an API key the app still runs and shows the matching passages.
 
-## Run on your computer
-
-```bash
-pip install -r requirements-dev.txt
-```
-
-```bash
-python scripts/build_index.py
-```
-
-Put your Foundry settings in `.env.local` (see `.env.example`), load them, then:
-
-```bash
-python scripts/eval_retrieval.py
-```
-
-```bash
-uvicorn app:app --reload
-```
-
-Then open http://localhost:8000. Run the tests with `pytest -q`.
-
-## Deploy to Vercel
-
-1. Push this folder to a GitHub repository.
-2. On vercel.com, choose **Add New → Project**, import the repository and deploy
-   (Vercel detects FastAPI from `app.py` and `requirements.txt`).
-3. Under **Settings → Environment Variables**, add `AZURE_OPENAI_API_KEY` and
-   `AZURE_OPENAI_ENDPOINT` (and the deployment names if yours differ).
-   Optionally add `BINDER_ACCESS_CODE` so only people with the code can ask questions
-   (each question costs API credit). Redeploy after adding variables.
-
-Or with the Vercel CLI: `vercel` for a preview, `vercel --prod` for production.
-
-`source_docs/` is not deployed (see `.vercelignore`). The page images and
-figures are. The documents are copyrighted by their owners, so keep the
-deployment private (Vercel **Deployment Protection**, or the access code) unless
-you have permission to publish them.
-
 ## Settings
 
 | Variable | Default | Purpose |
