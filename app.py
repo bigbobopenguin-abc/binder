@@ -50,6 +50,7 @@ def public_passage(p: dict, n: int) -> dict:
         "id": f"E{n}", "file": p["file"], "where": p["where"], "page": p["page"],
         "authority": p["authority"], "url": p["url"], "text": p["text"],
         "boxes": p.get("boxes", []),
+        "found_by": p.get("found_by", {}),
         "page_image": f"/pages/{Path(p['file']).stem}-p{p['page']}.jpg" if p["page"] else None,
     }
 
@@ -96,6 +97,8 @@ def ask(body: Ask, x_access_code: str | None = Header(default=None)):
         hits = hits[:TOP_K]
 
     evidence = [public_passage(p, n) for n, p in enumerate(hits, 1)]
+    if hits:
+        mode = hits[0]["mode"]   # what actually ran (hybrid falls back to bm25 if embeddings fail)
 
     def events():
         yield json.dumps({"type": "evidence", "evidence": evidence, "retrieval": mode}) + "\n"

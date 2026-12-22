@@ -92,6 +92,12 @@ details.sources summary{cursor:pointer;color:var(--ink-2);font-weight:500}
 .badge{font:700 11px var(--display);letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;border-radius:4px;background:#E7E8E6;color:var(--ink-2);margin-left:6px}
 .badge.site{background:#FFE1DE;color:#8E1F16}
 .badge.maker{background:#E3EEDF;color:#2D5A22}
+.found{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px}
+.found span{font:600 12.5px var(--font);padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--ink-2);background:#fff}
+.found span.kw{border-color:#C9B25A;background:#FFF7D6}
+.found span.mn{border-color:#8FB0DA;background:#EAF2FC}
+.found span.no{opacity:.55}
+.modeline{font-size:13.5px;color:var(--muted);margin:8px 0 2px}
 .typing{display:inline-flex;gap:4px;padding:6px 0}
 .typing i{width:7px;height:7px;border-radius:50%;background:#9A9D9F;animation:blink 1s infinite}
 .typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
@@ -362,15 +368,24 @@ function renderAnswer(text, evidence, valid){
   });
   return html;
 }
+// Which search found this passage, and at what rank (1 = its best match).
+function foundBy(e){
+  const f = e.found_by || {}; if (!Object.keys(f).length) return "";
+  const kw = f.bm25 ? `<span class="kw">Keyword #${f.bm25}</span>` : (modeUsed!=="semantic" ? `<span class="kw no">Keyword: not in top 50</span>` : "");
+  const mn = f.semantic ? `<span class="mn">Meaning #${f.semantic}</span>` : (modeUsed!=="bm25" ? `<span class="mn no">Meaning: not in top 50</span>` : "");
+  return `<div class="found" title="Rank of this passage in each search">${kw}${mn}</div>`;
+}
+let modeUsed = "hybrid";
 function sourcesBlock(evidence, cited){
   const used = evidence.filter(e=>cited.includes(e.id));
   if (!used.length) return "";
   const rows = used.map(e=>{
     const a = /manufacturer/.test(e.authority) ? "maker" : /SOP/.test(e.authority) ? "site" : "";
     const label = a==="maker"?"Manufacturer":a==="site"?"US site SOP":"Team extract";
-    return `<div class="src"><button class="cite ${a?"":"derived"}" data-e="${e.id}">${e.id}</button><div><div><b>${esc(e.file)}</b>, ${esc(e.where)}<span class="badge ${a}">${label}</span></div><q>${esc(e.text.replace(/\s+/g," ").slice(0,220))}…</q></div></div>`;
+    return `<div class="src"><button class="cite ${a?"":"derived"}" data-e="${e.id}">${e.id}</button><div><div><b>${esc(e.file)}</b>, ${esc(e.where)}<span class="badge ${a}">${label}</span></div>${foundBy(e)}<q>${esc(e.text.replace(/\s+/g," ").slice(0,220))}…</q></div></div>`;
   }).join("");
-  return `<details class="sources"><summary>Sources used (${used.length})</summary>${rows}</details>`;
+  const how = {bm25:"keyword search (BM25)", semantic:"meaning-based search", hybrid:"hybrid search: keyword and meaning-based results merged"}[modeUsed] || modeUsed;
+  return `<details class="sources"><summary>Sources used (${used.length})</summary><p class="modeline">Found with ${how}.</p>${rows}</details>`;
 }
 function figuresBlock(figs, evidence){
   if (!figs.length) return "";
@@ -504,7 +519,7 @@ async function ask(question){
       let i; while ((i = buf.indexOf("\n")) >= 0){
         const line = buf.slice(0,i); buf = buf.slice(i+1); if(!line.trim()) continue;
         const ev = JSON.parse(line);
-        if (ev.type==="evidence"){ evidence = ev.evidence; lastEvidence[turn] = evidence; }
+        if (ev.type==="evidence"){ evidence = ev.evidence; lastEvidence[turn] = evidence; modeUsed = ev.retrieval || modeUsed; }
         else if (ev.type==="delta"){ text += ev.text; body.innerHTML = renderAnswer(text, evidence, null); }
         else if (ev.type==="error"){ error = ev.message; }
         else if (ev.type==="done"){

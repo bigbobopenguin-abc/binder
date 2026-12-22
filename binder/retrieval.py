@@ -142,24 +142,28 @@ class Index:
         return sorted(scored, reverse=True)
 
     # ---- both ----
-    def ranking(self, question: str, mode: str) -> list[tuple[float, int]]:
+    def ranking(self, question: str, mode: str):
+        """Returns (ranked passages, each passage's rank in each list, mode actually used)."""
+        bm = self.bm25_ranking(question) if mode != "semantic" else []
+        sem = self.semantic_ranking(question) if mode != "bm25" else []
+        if mode != "bm25" and not sem:     # embeddings unavailable: keyword search still works
+            bm, mode = bm or self.bm25_ranking(question), "bm25"
+        ranks: dict[int, dict[str, int]] = {}
+        for name, ranked in (("bm25", bm), ("semantic", sem)):
+            for r, (_, i) in enumerate(ranked[:50], 1):
+                ranks.setdefault(i, {})[name] = r
         if mode == "bm25":
-            return self.bm25_ranking(question)
-        sem = self.semantic_ranking(question)
-        if not sem:                       # no embeddings: keyword search still works
-            return self.bm25_ranking(question)
+            return bm, ranks, mode
         if mode == "semantic":
-            return sem
-        fused: dict[int, float] = {}
-        for ranked in (self.bm25_ranking(question), sem):
-            for r, (_, i) in enumerate(ranked[:50]):
-                fused[i] = fused.get(i, 0.0) + 1 / (RRF_K + r + 1)
-        return sorted(((s, i) for i, s in fused.items()), reverse=True)
+            return sem, ranks, mode
+        fused = {i: sum(1 / (RRF_K + r) for r in rk.values()) for i, rk in ranks.items()}
+        return sorted(((s, i) for i, s in fused.items()), reverse=True), ranks, mode
 
     def search(self, question: str, k: int = 6, mode: str | None = None) -> list[dict]:
-        mode = mode or active_mode()
-        return [{**self.passages[i], "score": round(s, 4)}
-                for s, i in self.ranking(question, mode)[:k]]
+        """Top k passages. Each says which search found it ("found_by") and the mode used."""
+        ranked, ranks, used = self.ranking(question, mode or active_mode())
+        return [{**self.passages[i], "score": round(s, 4), "found_by": ranks.get(i, {}), "mode": used}
+                for s, i in ranked[:k]]
 
     def figures_for(self, passage: dict) -> list[dict]:
         if passage.get("page") is None:
