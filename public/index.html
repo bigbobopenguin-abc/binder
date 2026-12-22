@@ -257,6 +257,14 @@ body[data-screen="welcome"], body[data-screen="picker"]{padding-left:0!important
 .side-top{padding:18px 14px 12px}
 .side-brand{display:flex;align-items:center;gap:10px;font:700 24px var(--display);letter-spacing:.04em;text-transform:uppercase;color:#fff;margin:0 0 14px}
 .side-brand .avatar{width:30px;height:30px}
+.side-close{margin-left:auto;width:34px;height:34px;border:0;border-radius:8px;background:none;color:#9DA3A0;display:grid;place-items:center}
+.side-close:hover{background:#2A2E31;color:#fff}
+.conv-caret{flex:none;width:22px;height:28px;border:0;background:none;color:#9DA3A0;font-size:11px;border-radius:6px;transition:transform .15s}
+.conv-caret:hover{color:#fff;background:#2A2E31}
+.conv-caret[aria-expanded="true"]{transform:rotate(90deg)}
+.conv-caret.none{visibility:hidden}
+.conv-count{flex:none;font-size:12px;color:#7D8380;padding:0 2px}
+.conv.shut ol{display:none}
 .newq{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:10px;background:var(--yellow);color:var(--ink);font:700 16px var(--display);letter-spacing:.04em;text-transform:uppercase;padding:11px 12px;box-shadow:inset 0 -3px 0 var(--yellow-dark)}
 .newq:hover{filter:brightness(1.04)}
 .side-list{flex:1;overflow:auto;padding:4px 10px 12px}
@@ -274,8 +282,12 @@ body[data-screen="welcome"], body[data-screen="picker"]{padding-left:0!important
 .menu-btn{display:none;position:fixed;top:12px;left:12px;z-index:26;width:42px;height:42px;border:0;border-radius:10px;background:var(--ink);color:#fff;font-size:20px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 .side-scrim{display:none}
 @media (min-width:1101px){
-  body{padding-left:var(--side-w)}
-  .dock{left:var(--side-w)}
+  body{padding-left:var(--side-w);transition:padding-left .28s ease}
+  .dock{left:var(--side-w);transition:left .28s ease}
+  body.side-closed{padding-left:0}
+  body.side-closed .dock{left:0}
+  body.side-closed .side{transform:translateX(-100%)}
+  body.side-closed .menu-btn{display:block}
   /* With the source panel open on a mid-size screen, give the chat room. */
 }
 @media (min-width:1101px) and (max-width:1399px){
@@ -375,7 +387,10 @@ header h1,.w-title,.p-title,.side-brand,.p-brand,.pform h2{font-family:var(--ste
 
 <aside class="side" id="side" aria-label="Your saved questions">
   <div class="side-top">
-    <div class="side-brand"><span class="avatar" aria-hidden="true"></span>Binder</div>
+    <div class="side-brand"><span class="avatar" aria-hidden="true"></span>Binder
+      <button class="side-close" id="sideClose" type="button" aria-label="Close sidebar" title="Close sidebar">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16M15.5 10l-2 2 2 2"/></svg>
+      </button></div>
     <div class="me" id="meBox"></div>
     <button class="newq" id="newq" type="button"><span aria-hidden="true">＋</span> New question</button>
   </div>
@@ -773,6 +788,8 @@ async function refreshSaved(){
   try { savedList = await Store.chats(me.id); } catch { savedList = []; }
   renderSide();
 }
+// Conversations show only their first question; the caret opens the rest (like Claude's sidebar).
+const openConvs = new Set();
 function renderSide(){
   const list = $("#sideList");
   const items = [...savedList];
@@ -782,9 +799,11 @@ function renderSide(){
   if (!items.length){ list.innerHTML = `<div class="side-h">History</div><p class="side-empty">Questions you ask will be saved here.</p>`; return; }
   list.innerHTML = `<div class="side-h" title="${where}">History</div>` + items.map(c=>{
     const qs = (cur && c.id===cur.id) ? cur.turns.map(t=>t.q) : c.questions;
-    return `<div class="conv${cur && c.id===cur.id ? " cur" : ""}">
-    <div class="conv-row"><button class="conv-title" data-conv="${esc(c.id)}" data-i="0" title="${esc(qs[0]||c.title)}">${esc(qs[0]||c.title)}</button>
-    <button class="conv-del" data-delconv="${esc(c.id)}" aria-label="Delete this conversation">×</button></div>
+    const isCur = cur && c.id===cur.id, more = qs.length - 1;
+    const open = openConvs.has(c.id) || (isCur && !openConvs.has("-"+c.id));
+    return `<div class="conv${isCur ? " cur" : ""}${open ? "" : " shut"}">
+    <div class="conv-row"><button class="conv-caret${more>0?"":" none"}" data-caret="${esc(c.id)}" aria-expanded="${open}" aria-label="${open?"Hide":"Show"} the other questions">▶</button><button class="conv-title" data-conv="${esc(c.id)}" data-i="0" title="${esc(qs[0]||c.title)}">${esc(qs[0]||c.title)}</button>
+    ${more>0 && !open ? `<span class="conv-count" title="${more} more question${more>1?"s":""}">+${more}</span>` : ""}<button class="conv-del" data-delconv="${esc(c.id)}" aria-label="Delete this conversation">×</button></div>
     ${qs.length>1 ? `<ol>${qs.slice(1).map((q,i)=>`<li><button class="qlink" data-conv="${esc(c.id)}" data-i="${i+1}" title="${esc(q)}">${esc(q)}</button></li>`).join("")}</ol>` : ""}
   </div>`;}).join("");
 }
@@ -841,7 +860,24 @@ $("#sideList").addEventListener("click", async ev=>{
   }
   const b = ev.target.closest("[data-conv]"); if (b) openSaved(b.dataset.conv, +b.dataset.i);
 });
-$("#menuBtn").onclick = ()=>document.body.classList.toggle("side-open");
+const wide = ()=>matchMedia("(min-width:1101px)").matches;
+function setSideClosed(closed){
+  document.body.classList.toggle("side-closed", closed);
+  try { localStorage.setItem("binder-side-closed", closed ? "1" : ""); } catch {}
+}
+try { if (localStorage.getItem("binder-side-closed")) document.body.classList.add("side-closed"); } catch {}
+$("#menuBtn").onclick = ()=>{
+  if (wide() && document.body.classList.contains("side-closed") && !document.body.classList.contains("panel-open")) setSideClosed(false);
+  else document.body.classList.toggle("side-open");
+};
+$("#sideClose").onclick = ()=>{ if (wide() && !document.body.classList.contains("panel-open")) setSideClosed(true); else closeSide(); };
+$("#sideList").addEventListener("click", ev=>{
+  const b = ev.target.closest("[data-caret]"); if (!b) return;
+  ev.stopPropagation();
+  const id = b.dataset.caret, open = b.getAttribute("aria-expanded") === "true";
+  if (open){ openConvs.delete(id); openConvs.add("-"+id); } else { openConvs.add(id); openConvs.delete("-"+id); }
+  renderSide();
+}, true);
 $("#sideScrim").onclick = closeSide;
 
 /* ---------- photos ---------- */
