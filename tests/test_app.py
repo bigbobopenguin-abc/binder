@@ -49,7 +49,7 @@ def test_ask_without_model_returns_passages(monkeypatch):
 def test_fake_citations_are_dropped(monkeypatch):
     monkeypatch.setattr(binder_app.llm, "configured", lambda: True)
     monkeypatch.setattr(binder_app.llm, "stream_answer",
-                        lambda q, h, p: iter(["Use IPA [E1] and acetone [E99]."]))
+                        lambda q, h, p, role=None: iter(["Use IPA [E1] and acetone [E99]."]))
     done = lines(client.post("/api/ask", json={"question": "clean textured sheet"}))[-1]
     assert done["cited"] == ["E1"] and done["invalid"] == ["E99"]
 
@@ -124,3 +124,49 @@ def test_foundry_endpoint_formats(monkeypatch):
 def test_prompt_says_binder_for_technicians():
     from binder import llm
     assert "You are Binder" in llm.SYSTEM_PROMPT and "technicians" in llm.SYSTEM_PROMPT
+
+
+# ---------- users and saved conversations ----------
+
+def test_profiles_and_saved_chats(monkeypatch):
+    from fastapi.testclient import TestClient
+    from binder import store
+    import app as binder_app
+    store.use_memory()
+    try:
+        c = TestClient(binder_app.app)
+        assert c.get("/api/status").json()["storage"] is True
+        r = c.post("/api/profiles", json={"id": "prof-123456", "name": "Andrea", "role": "Technician"})
+        assert r.status_code == 200
+        assert c.post("/api/profiles", json={"id": "x", "name": "", "role": "Hacker"}).status_code == 422
+        assert [p["name"] for p in c.get("/api/profiles").json()] == ["Andrea"]
+
+        pid = binder_app.get_index().passages[0]["id"]
+        turn = {"q": "How do I load filament?", "text": "Do this [E1].", "mode": "bm25",
+                "cited": ["E1"], "ev": [{"pid": pid, "found_by": {"bm25": 1}}]}
+        body = {"profile": "prof-123456", "title": "How do I load filament?", "turns": [turn]}
+        assert c.put("/api/chats/chat-123456", json=body).status_code == 200
+        chats = c.get("/api/profiles/prof-123456/chats").json()
+        assert chats[0]["questions"] == ["How do I load filament?"]
+        chat = c.get("/api/chats/chat-123456").json()
+        assert chat["turns"][0]["evidence"][0]["pid"] == pid
+        assert chat["turns"][0]["evidence"][0]["found_by"] == {"bm25": 1}
+        # another user can't overwrite it
+        assert c.put("/api/chats/chat-123456", json={**body, "profile": "prof-999999"}).status_code == 409
+        c.delete("/api/profiles/prof-123456")
+        assert c.get("/api/profiles").json() == []
+        assert c.get("/api/chats/chat-123456").status_code == 404
+    finally:
+        store._memory = None
+
+
+def test_profiles_need_database():
+    from fastapi.testclient import TestClient
+    import app as binder_app
+    assert TestClient(binder_app.app).get("/api/profiles").status_code == 503
+
+
+def test_role_reaches_the_prompt():
+    from binder import llm
+    msgs = llm.build_messages("q?", [], [{"file": "f", "where": "p. 1", "authority": "a", "text": "t"}], "Student")
+    assert "ASKED BY: a student" in msgs[-1]["content"]

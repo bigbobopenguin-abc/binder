@@ -92,6 +92,7 @@ class Index:
         n = len(self.docs)
         self.idf = {t: math.log(1 + (n - f + 0.5) / (f + 0.5)) for t, f in df.items()}
         self.vectors: list[list[float]] | None = None
+        self.by_id = {p["id"]: p for p in self.passages}
         self.figs_by_page: dict[tuple[str, int], list[dict]] = {}
         for f in self.figures:
             self.figs_by_page.setdefault((f["file"], f["page"]), []).append(f)

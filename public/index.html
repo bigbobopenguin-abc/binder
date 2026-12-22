@@ -108,6 +108,7 @@ details.sources summary{cursor:pointer;color:var(--ink-2);font-weight:500}
 .dock{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(transparent,#fff 26%);padding:24px 16px 10px}
 form{max-width:760px;margin:0 auto;display:flex;align-items:flex-end;gap:8px;border:1px solid #CFD1CE;border-radius:18px;background:#fff;padding:8px 8px 8px 16px;box-shadow:0 4px 18px rgba(0,0,0,.06)}
 form:focus-within{border-color:var(--ink)}
+#q:focus-visible{outline:none}
 textarea{flex:1;border:0;resize:none;font:inherit;padding:7px 0;max-height:140px;outline:none;background:transparent}
 .send{flex:none;width:40px;height:40px;border-radius:12px;border:0;background:var(--ink);color:#fff;display:grid;place-items:center}
 .send:disabled{background:#B9BBB8;cursor:default}
@@ -140,11 +141,94 @@ body.panel-open .dock{right:var(--panel-w)}
 .swatch{width:26px;height:14px;background:rgba(255,214,10,.7);border-radius:2px}
 .dlg-body pre{white-space:pre-wrap;font:15px/1.5 var(--font);background:var(--bubble);padding:12px;border-radius:8px}
 .dlg-body a{color:#1B5FB0}
-#codeDlg form{border:0;box-shadow:none;padding:16px;flex-direction:column;align-items:stretch}
-#codeDlg input{font:inherit;padding:10px 12px;border:1px solid #CFD1CE;border-radius:10px}
-#codeDlg button{padding:10px;border:0;border-radius:10px;background:var(--ink);color:#fff}
 
 
+
+/* ---------- screens ---------- */
+body[data-screen="welcome"] > :not(#welcome):not(script),
+body[data-screen="picker"] > :not(#picker):not(script),
+body[data-screen="app"] > #welcome, body[data-screen="app"] > #picker,
+body:not([data-screen]) > :not(script){display:none!important}
+body[data-screen="welcome"], body[data-screen="picker"]{padding-left:0!important}
+.welcome{min-height:100vh;background:var(--yellow);display:flex;flex-direction:column}
+.w-inner{flex:1;width:100%;max-width:1080px;margin:0 auto;padding:56px 24px 40px;display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+.w-kicker{font:700 14px var(--display);letter-spacing:.16em;text-transform:uppercase;color:#4A3F10}
+.w-title{font:700 clamp(64px,10vw,120px)/.9 var(--display);text-transform:uppercase;margin:6px 0 14px;letter-spacing:.01em}
+.w-lead{font-size:20px;line-height:1.45;max-width:520px;margin:0 0 18px;color:#2b2610}
+.w-points{list-style:none;padding:0;margin:0 0 26px;display:grid;gap:8px;max-width:520px}
+.w-points li{padding-left:26px;position:relative;font-size:16.5px;color:#2b2610}
+.w-points li::before{content:"";position:absolute;left:0;top:7px;width:14px;height:14px;border-radius:3px;background:var(--ink)}
+.w-form,.pform{border:0;box-shadow:none;align-items:stretch}
+.w-form{max-width:420px;display:grid;gap:10px;margin:0;padding:0;background:none;border-radius:0}
+.w-form:focus-within{border:0}
+.w-code{display:grid;gap:6px}
+.w-code label{font:700 14px var(--display);letter-spacing:.08em;text-transform:uppercase}
+.w-code input,.pform input[type=text],#pfName{font:inherit;padding:12px 14px;border:2px solid var(--ink);border-radius:12px;background:#fff;outline:none}
+.w-code input:focus,#pfName:focus{box-shadow:0 0 0 3px rgba(27,27,27,.18)}
+.w-go{border:0;border-radius:12px;background:var(--ink);color:#fff;font:700 19px var(--display);letter-spacing:.06em;text-transform:uppercase;padding:13px 22px;box-shadow:inset 0 -3px 0 #000}
+.w-go:hover{background:#000}
+.w-err{min-height:1.2em;margin:0;color:#8E1F16;font-weight:600;font-size:15px}
+.w-art{display:flex;align-items:flex-end;justify-content:center;gap:10px;height:300px}
+.wb{writing-mode:vertical-rl;transform:rotate(180deg);font:700 16px var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--ink);background:var(--label);border:12px solid var(--binder);border-top-width:28px;border-bottom-width:44px;border-radius:6px 6px 0 0;height:260px;width:70px;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.wb:nth-child(2n){height:236px}
+.wb.red{border-color:#B92E24}.wb.blue{border-color:#2A64A8}.wb.green{border-color:#33433A}
+.picker{min-height:100vh;background:var(--ink);color:#fff}
+.p-inner{max-width:900px;margin:0 auto;padding:36px 20px 60px;text-align:center}
+.p-brand{display:inline-flex;align-items:center;gap:10px;font:700 26px var(--display);letter-spacing:.04em;text-transform:uppercase}
+.p-brand .avatar{width:32px;height:32px}
+.p-title{font:700 clamp(36px,6vw,56px)/1 var(--display);text-transform:uppercase;margin:34px 0 8px;letter-spacing:.02em}
+.p-note{color:#A9AEAB;margin:0 0 28px}
+.p-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:22px}
+.ptile-wrap{display:flex;flex-direction:column;align-items:center;gap:6px}
+.ptile{width:150px;border:0;background:none;color:#fff;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px;border-radius:14px}
+.ptile b{font:600 18px var(--font);max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ptile small{color:#A9AEAB;font-size:14px}
+.ptile:hover .uav.big{outline:4px solid #fff;outline-offset:3px}
+.uav{display:inline-grid;place-items:center;flex:none;width:34px;height:34px;border-radius:9px;color:#111;font:700 15px var(--display);letter-spacing:.04em}
+.uav.big{width:112px;height:112px;border-radius:20px;font-size:40px;box-shadow:inset 0 -6px 0 rgba(0,0,0,.18)}
+.uav.plus{background:#2E3236;color:#fff;font-size:52px;font-weight:600;box-shadow:inset 0 0 0 2px #4A5055}
+.pdel{border:1px solid #6B3A36;background:#2A1A19;color:#FFB4AC;border-radius:8px;padding:3px 10px;font-size:13.5px}
+.pick-err{color:#FFB4AC}
+.p-actions{margin-top:34px;display:flex;gap:10px;justify-content:center}
+.ghost{border:1px solid #4A5055;background:transparent;color:#E9EAE7;border-radius:10px;padding:9px 16px;font:600 15px var(--font)}
+.ghost:hover{background:#2A2E31}
+.pform{margin:30px auto 0;max-width:520px;text-align:left;background:#fff;color:var(--ink);border-radius:18px;padding:22px 22px 18px;display:grid!important;gap:8px}
+.pform[hidden]{display:none!important}
+.pform h2{margin:0 0 4px;font:700 26px var(--display);text-transform:uppercase;letter-spacing:.03em}
+.pf-l{font:700 14px var(--display);letter-spacing:.08em;text-transform:uppercase;margin-top:6px}
+.pf-l small{font:400 13px var(--font);letter-spacing:0;text-transform:none;color:var(--muted);margin-left:6px}
+.rchoices{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rchoice input,.cchoice input{position:absolute;opacity:0;pointer-events:none}
+.rchoice span{display:block;border:2px solid var(--line);border-radius:12px;padding:9px 12px;cursor:pointer}
+.rchoice small{display:block;color:var(--muted);font-size:13px;line-height:1.3}
+.rchoice input:checked+span{border-color:var(--ink);background:#FFF8DC}
+.rchoice input:focus-visible+span,.cchoice input:focus-visible+span{outline:3px solid #1B6BD6;outline-offset:2px}
+.cchoices{display:flex;gap:10px}
+.cchoice span{display:block;width:34px;height:34px;border-radius:9px;cursor:pointer;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.cchoice input:checked+span{outline:3px solid var(--ink);outline-offset:2px}
+.pf-btns{display:flex;justify-content:flex-end;gap:10px;margin-top:4px}
+.pf-btns .ghost{color:var(--ink);border-color:var(--line)}
+.pf-btns .ghost:hover{background:var(--bubble)}
+.me{display:flex;align-items:center;gap:10px;background:#2A2E31;border-radius:12px;padding:8px 8px 8px 10px;margin:0 0 12px}
+.me-text{flex:1;min-width:0;display:grid;line-height:1.2}
+.me-text b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.me-text small{color:#A9AEAB;font-size:13px}
+.switch{border:1px solid #4A5055;background:transparent;color:#E9EAE7;border-radius:8px;padding:5px 9px;font-size:13.5px}
+.switch:hover{background:#34393D}
+.conv-row{display:flex;align-items:center;gap:2px}
+.conv-row .conv-title{flex:1;min-width:0}
+.conv-del{border:0;background:none;color:#7D8380;font-size:18px;width:28px;height:28px;border-radius:6px;opacity:0}
+.conv:hover .conv-del,.conv-del:focus-visible{opacity:1}
+.conv-del:hover{background:#3A2A29;color:#FFB4AC}
+.save-note{font-size:13.5px;color:var(--muted);margin:8px 0 0}
+@media (hover:none){.conv-del{opacity:.7}}
+@media (max-width:820px){
+  .w-inner{grid-template-columns:1fr;padding-top:36px}
+  .w-art{display:none}
+  .w-lead{font-size:18px}
+  .rchoices{grid-template-columns:1fr}
+  .ptile{width:120px}.uav.big{width:92px;height:92px;font-size:32px}
+}
 /* ---------- session sidebar ---------- */
 :root{--side-w:256px}
 .side{position:fixed;top:0;left:0;bottom:0;width:var(--side-w);background:var(--ink);color:#E9EAE7;display:flex;flex-direction:column;z-index:25;transition:transform .28s ease}
@@ -215,9 +299,53 @@ body.panel-open .dock{right:var(--panel-w)}
 </style>
 </head>
 <body>
-<aside class="side" id="side" aria-label="Questions in this session">
+<section class="welcome" id="welcome" aria-label="Welcome">
+  <div class="w-inner">
+    <div class="w-copy">
+      <div class="w-kicker">EG2A57 · Team 67ATE9</div>
+      <h1 class="w-title">Binder</h1>
+      <p class="w-lead">Ask about the Original Prusa MK4 in your own words. Binder answers from the manuals and shows the page it came from.</p>
+      <ul class="w-points">
+        <li><b>6 documents</b> searched: handbook, Prusa help articles, workshop SOP, guide and maintenance sheet</li>
+        <li><b>Every fact cited</b> with file and page, highlighted on the page</li>
+        <li><b>Says so</b> when the documents disagree or don't cover your question</li>
+      </ul>
+      <form id="welcomeForm" class="w-form" autocomplete="off">
+        <div id="codeRow" class="w-code"><label for="welcomeCode">Team access code</label><input id="welcomeCode" type="password" maxlength="200" placeholder="Enter the code your team shared"></div>
+        <button id="welcomeGo" type="submit" class="w-go">Get started</button>
+        <p id="welcomeErr" class="w-err" role="alert"></p>
+      </form>
+    </div>
+    <div class="w-art" aria-hidden="true"><span class="wb">MK4 Handbook</span><span class="wb red">Site SOP</span><span class="wb blue">KB Maintain</span><span class="wb blue">KB Layer shift</span><span class="wb green">Quick guide</span><span class="wb green">Maint. sheet</span></div>
+  </div>
+  <div class="hazard"></div>
+</section>
+
+<section class="picker" id="picker" aria-label="Choose a user">
+  <div class="p-inner">
+    <div class="p-brand"><span class="avatar" aria-hidden="true"></span>Binder</div>
+    <h1 class="p-title">Who's using Binder?</h1>
+    <p class="p-note" id="pickNote"></p>
+    <div class="p-grid" id="pickGrid"></div>
+    <form class="pform" id="profileForm" hidden>
+      <h2>Add a user</h2>
+      <label class="pf-l" for="pfName">Name</label>
+      <input id="pfName" name="name" maxlength="40" placeholder="e.g. Andrea" required>
+      <div class="pf-l">Role <small>Binder matches how much detail it gives</small></div>
+      <div class="rchoices" id="roleChoices"></div>
+      <div class="pf-l">Colour</div>
+      <div class="cchoices" id="colorChoices"></div>
+      <p class="w-err" id="pfErr" role="alert"></p>
+      <div class="pf-btns"><button type="button" id="pfCancel" class="ghost">Cancel</button><button type="submit" class="w-go">Save user</button></div>
+    </form>
+    <div class="p-actions"><button type="button" id="manageBtn" class="ghost">Manage users</button><button type="button" id="signOut" class="ghost">Sign out</button></div>
+  </div>
+</section>
+
+<aside class="side" id="side" aria-label="Your saved questions">
   <div class="side-top">
     <div class="side-brand"><span class="avatar" aria-hidden="true"></span>Binder</div>
+    <div class="me" id="meBox"></div>
     <button class="newq" id="newq" type="button"><span aria-hidden="true">＋</span> New question</button>
   </div>
   <nav class="side-list" id="sideList"></nav>
@@ -258,14 +386,6 @@ body.panel-open .dock{right:var(--panel-w)}
   <div class="dlg-body" id="vBody"></div>
 </aside>
 
-<dialog id="codeDlg">
-  <form method="dialog" id="codeForm">
-    <h2 style="margin:0;font:700 22px var(--display)">Enter the access code</h2>
-    <p style="margin:0;color:var(--muted)">Your team shared this code with you.</p>
-    <input id="codeInput" type="password" autocomplete="off" required>
-    <button type="submit">Continue</button>
-  </form>
-</dialog>
 
 <script>
 const DOCS = {
@@ -297,7 +417,7 @@ const EXAMPLES = [
 const $ = s => document.querySelector(s);
 const chat = $("#chat"), q = $("#q"), send = $("#send");
 let history = [], busy = false, status = {llm:false, needs_code:false};
-let code = (()=>{try{return sessionStorage.getItem("binder-code")||""}catch{return ""}})();
+let code = (()=>{try{return localStorage.getItem("binder-code")||""}catch{return ""}})();
 
 /* ---------- shelf ---------- */
 const shelf = $("#shelf"), binders = {};
@@ -392,13 +512,13 @@ function figuresBlock(figs, evidence){
   return `<div class="figs">${figs.map(f=>`<button class="fig" data-fig="${esc(f.src)}" data-file="${esc(f.file)}" data-page="${f.page}" data-e="${f.evidence}"><img src="${esc(f.src)}" alt="Figure from ${esc(f.file)} page ${f.page}" loading="lazy"><span>${esc(f.caption)}<br><b>${esc((DOCS[f.file]||{}).short||f.file)} · p. ${f.page}</b></span></button>`).join("")}</div>`;
 }
 
-function addMsg(role, html){
+function addMsg(role, html, quiet){
   const m = document.createElement("div");
   m.className = "msg " + role;
   m.innerHTML = role==="user" ? `<div class="bubble">${html}</div>`
     : `<div class="avatar" aria-hidden="true"></div><div class="bubble"><div class="who">Binder</div><div class="body">${html}</div></div>`;
   chat.appendChild(m);
-  if (role === "user" || chat.children.length > 1) m.scrollIntoView({block:"end", behavior:"smooth"});
+  if (!quiet && (role === "user" || chat.children.length > 1)) m.scrollIntoView({block:"end", behavior:"smooth"});
   return m;
 }
 
@@ -452,120 +572,308 @@ chat.addEventListener("click", ev=>{
 });
 
 
-/* ---------- session sidebar ---------- */
-// Each conversation keeps its questions, its chat and its history, so you can go back to it.
-const convs = [];
-let cur = newConvObj();
-function newConvObj(){ const c = {id:Date.now(), questions:[], html:"", history:[], evidence:{}}; convs.unshift(c); return c; }
-function saveCur(){ cur.html = chat.innerHTML; cur.history = history; cur.evidence = lastEvidence; }
+/* ---------- saved data: users and conversations ---------- */
+// With a database on the server (Upstash Redis on Vercel) everything is shared by the team.
+// Without one, the same calls save to this browser only.
+const LOCAL_KEY = "binder-local-db";
+function localDb(){ try{ return JSON.parse(localStorage.getItem(LOCAL_KEY)) || {profiles:{}, chats:{}}; }catch{ return {profiles:{}, chats:{}}; } }
+function saveLocalDb(db){ try{ localStorage.setItem(LOCAL_KEY, JSON.stringify(db)); }catch{} }
+async function api(path, opts={}){
+  const res = await fetch(path, {...opts, headers:{"Content-Type":"application/json", ...(code?{"x-access-code":code}:{}), ...(opts.headers||{})}});
+  if (!res.ok){ const err = new Error("HTTP "+res.status); err.status = res.status; try{ err.detail = (await res.json()).detail; }catch{} throw err; }
+  return res.json();
+}
+const Store = {
+  get remote(){ return !!status.storage; },
+  async profiles(){
+    if (this.remote) return api("/api/profiles");
+    return Object.values(localDb().profiles).sort((a,b)=>a.created-b.created);
+  },
+  async saveProfile(p){
+    if (this.remote) return api("/api/profiles", {method:"POST", body:JSON.stringify(p)});
+    const db = localDb(); db.profiles[p.id] = {...p, created: db.profiles[p.id]?.created || Date.now()}; saveLocalDb(db); return db.profiles[p.id];
+  },
+  async deleteProfile(id){
+    if (this.remote) return api("/api/profiles/"+id, {method:"DELETE"});
+    const db = localDb(); delete db.profiles[id];
+    for (const [cid,c] of Object.entries(db.chats)) if (c.profile===id) delete db.chats[cid];
+    saveLocalDb(db);
+  },
+  async chats(pid){
+    if (this.remote) return api(`/api/profiles/${pid}/chats`);
+    return Object.values(localDb().chats).filter(c=>c.profile===pid).sort((a,b)=>b.updated-a.updated)
+      .map(c=>({id:c.id, title:c.title, updated:c.updated, questions:c.turns.map(t=>t.q)}));
+  },
+  async getChat(cid){
+    if (this.remote) return api("/api/chats/"+cid);
+    return localDb().chats[cid];
+  },
+  async saveChat(chat){
+    if (this.remote){
+      const turns = chat.turns.map(t=>({q:t.q, text:t.text, mode:t.mode, cited:t.cited, error:t.error, figures:t.figures,
+        ev:t.evidence.map(e=>({pid:e.pid, found_by:e.found_by||{}}))}));
+      return api("/api/chats/"+chat.id, {method:"PUT", body:JSON.stringify({profile:chat.profile, title:chat.title, turns})});
+    }
+    const db = localDb();
+    // keep this browser's copy small: shorter passage text, newest 20 conversations per user
+    db.chats[chat.id] = {...chat, updated:Date.now(), turns:chat.turns.map(t=>({...t, evidence:t.evidence.map(e=>({...e, text:e.text.slice(0,400)}))}))};
+    const mine = Object.values(db.chats).filter(c=>c.profile===chat.profile).sort((a,b)=>b.updated-a.updated);
+    mine.slice(20).forEach(c=>delete db.chats[c.id]);
+    saveLocalDb(db);
+  },
+  async deleteChat(pid, cid){
+    if (this.remote) return api(`/api/profiles/${pid}/chats/${cid}`, {method:"DELETE"});
+    const db = localDb(); delete db.chats[cid]; saveLocalDb(db);
+  },
+};
+const newId = p => p + "-" + Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+const remember = (k,v)=>{ try{ v ? localStorage.setItem(k,v) : localStorage.removeItem(k); }catch{} };
+const recall = k => { try{ return localStorage.getItem(k) || ""; }catch{ return ""; } };
+
+/* ---------- screens: welcome -> who's using -> chat ---------- */
+const ROLES = {Technician:"Maintains and repairs the printers", Operator:"Runs print jobs day to day", Student:"Learning to use the printer", Supervisor:"Oversees the workshop"};
+const COLORS = ["#F2C01D","#D7372B","#2A64A8","#2F7D4F","#7A4FB5","#E07B24"];
+let me = null;                 // the selected user
+let cur = null;                // the open conversation {id, profile, title, turns}
+let savedList = [];            // this user's saved conversations (for the sidebar)
+function showScreen(name){
+  document.body.dataset.screen = name;
+  window.scrollTo(0,0);
+}
+const initials = n => n.trim().split(/\s+/).slice(0,2).map(w=>w[0]).join("").toUpperCase() || "?";
+const avatarHtml = (p, cls="") => `<span class="uav ${cls}" style="background:${p.color}" aria-hidden="true">${esc(initials(p.name))}</span>`;
+
+function showWelcome(){
+  $("#codeRow").hidden = !status.needs_code;
+  $("#welcomeGo").textContent = status.needs_code ? "Sign in" : "Get started";
+  $("#welcomeErr").textContent = "";
+  showScreen("welcome");
+  if (status.needs_code) $("#welcomeCode").focus();
+}
+$("#welcomeForm").addEventListener("submit", async ev=>{
+  ev.preventDefault();
+  const typed = $("#welcomeCode").value.trim();
+  if (status.needs_code){
+    try { await fetch("/api/login", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({code:typed})})
+            .then(r=>{ if(!r.ok) throw new Error(r.status); }); }
+    catch { $("#welcomeErr").textContent = "That code didn't work. Check it with your team."; return; }
+    code = typed; remember("binder-code", code);
+  }
+  showPicker();
+});
+
+let managing = false;
+async function showPicker(){
+  showScreen("picker");
+  managing = false; $("#manageBtn").textContent = "Manage users";
+  $("#pickNote").textContent = Store.remote ? "Users and their questions are saved for your whole team."
+    : "No database connected yet, so users and questions are saved in this browser only.";
+  await renderPicker();
+}
+async function renderPicker(){
+  const grid = $("#pickGrid");
+  let list = [];
+  try { list = await Store.profiles(); }
+  catch (e){ if (e.status===401){ code=""; remember("binder-code",""); showWelcome(); return; } grid.innerHTML = `<p class="pick-err">Couldn't load users. Try again.</p>`; return; }
+  grid.innerHTML = list.map(p=>`<div class="ptile-wrap"><button class="ptile" data-pid="${esc(p.id)}">${avatarHtml(p,"big")}<b>${esc(p.name)}</b><small>${esc(p.role)}</small></button>
+    ${managing ? `<button class="pdel" data-del="${esc(p.id)}" aria-label="Delete ${esc(p.name)}">Delete</button>` : ""}</div>`).join("")
+    + `<button class="ptile add" id="addTile"><span class="uav big plus" aria-hidden="true">+</span><b>Add user</b><small>Name and role</small></button>`;
+  grid._list = list;
+}
+$("#pickGrid").addEventListener("click", async ev=>{
+  const del = ev.target.closest("[data-del]");
+  if (del){
+    const p = $("#pickGrid")._list.find(x=>x.id===del.dataset.del);
+    if (p && confirm(`Delete ${p.name} and all their saved questions?`)){
+      await Store.deleteProfile(p.id).catch(()=>{});
+      if (recall("binder-profile")===p.id) remember("binder-profile","");
+      renderPicker();
+    }
+    return;
+  }
+  if (ev.target.closest("#addTile")){ openProfileForm(); return; }
+  const t = ev.target.closest("[data-pid]");
+  if (t && !managing){ const p = $("#pickGrid")._list.find(x=>x.id===t.dataset.pid); if (p) enterApp(p); }
+});
+$("#manageBtn").onclick = ()=>{ managing = !managing; $("#manageBtn").textContent = managing ? "Done" : "Manage users"; renderPicker(); };
+$("#signOut").onclick = ()=>{ code = ""; remember("binder-code",""); remember("binder-profile",""); me = null; showWelcome(); };
+
+function openProfileForm(){
+  const f = $("#profileForm"); f.reset(); f.hidden = false;
+  $("#roleChoices").innerHTML = Object.entries(ROLES).map(([r,d],i)=>`<label class="rchoice"><input type="radio" name="role" value="${r}" ${i===0?"checked":""}><span><b>${r}</b><small>${d}</small></span></label>`).join("");
+  $("#colorChoices").innerHTML = COLORS.map((c,i)=>`<label class="cchoice"><input type="radio" name="color" value="${c}" ${i===0?"checked":""}><span style="background:${c}"></span></label>`).join("");
+  $("#pfErr").textContent = "";
+  f.scrollIntoView({block:"center", behavior:"smooth"}); $("#pfName").focus({preventScroll:true});
+}
+$("#pfCancel").onclick = ()=>{ $("#profileForm").hidden = true; };
+$("#profileForm").addEventListener("submit", async ev=>{
+  ev.preventDefault();
+  const f = new FormData(ev.target);
+  const p = {id:newId("u"), name:String(f.get("name")).trim(), role:f.get("role"), color:f.get("color")};
+  if (!p.name){ $("#pfErr").textContent = "Type a name."; return; }
+  try { await Store.saveProfile(p); }
+  catch (e){ $("#pfErr").textContent = e.detail || "Couldn't save. Try again."; return; }
+  $("#profileForm").hidden = true;
+  await renderPicker();
+});
+
+async function enterApp(p){
+  me = p; remember("binder-profile", p.id);
+  $("#meBox").innerHTML = `${avatarHtml(p)}<span class="me-text"><b>${esc(p.name)}</b><small>${esc(p.role)}</small></span><button class="switch" id="switchUser" type="button">Switch</button>`;
+  $("#switchUser").onclick = ()=>{ if (!busy) showPicker(); };
+  showScreen("app");
+  startConversation();
+  await refreshSaved();
+}
+
+/* ---------- sidebar: this user's saved conversations ---------- */
+async function refreshSaved(){
+  if (!me) return;
+  try { savedList = await Store.chats(me.id); } catch { savedList = []; }
+  renderSide();
+}
 function renderSide(){
   const list = $("#sideList");
-  const used = convs.filter(c=>c.questions.length);
-  if (!used.length){ list.innerHTML = `<div class="side-h">This session</div><p class="side-empty">Questions you ask will appear here.</p>`; return; }
-  list.innerHTML = `<div class="side-h">This session</div>` + used.map(c=>`<div class="conv${c===cur?" cur":""}">
-    <button class="conv-title" data-conv="${c.id}" title="${esc(c.questions[0].text)}">${esc(c.questions[0].text)}</button>
-    ${c.questions.length>1 ? `<ol>${c.questions.slice(1).map(x=>`<li><button class="qlink" data-conv="${c.id}" data-turn="${x.turn}" title="${esc(x.text)}">${esc(x.text)}</button></li>`).join("")}</ol>` : ""}
-  </div>`).join("");
+  const items = [...savedList];
+  if (cur && cur.turns.length && !items.some(c=>c.id===cur.id))
+    items.unshift({id:cur.id, title:cur.title, questions:cur.turns.map(t=>t.q)});
+  const where = Store.remote ? "Saved for your team" : "Saved in this browser";
+  if (!items.length){ list.innerHTML = `<div class="side-h">History</div><p class="side-empty">Questions you ask will be saved here.</p>`; return; }
+  list.innerHTML = `<div class="side-h" title="${where}">History</div>` + items.map(c=>{
+    const qs = (cur && c.id===cur.id) ? cur.turns.map(t=>t.q) : c.questions;
+    return `<div class="conv${cur && c.id===cur.id ? " cur" : ""}">
+    <div class="conv-row"><button class="conv-title" data-conv="${esc(c.id)}" data-i="0" title="${esc(qs[0]||c.title)}">${esc(qs[0]||c.title)}</button>
+    <button class="conv-del" data-delconv="${esc(c.id)}" aria-label="Delete this conversation">×</button></div>
+    ${qs.length>1 ? `<ol>${qs.slice(1).map((q,i)=>`<li><button class="qlink" data-conv="${esc(c.id)}" data-i="${i+1}" title="${esc(q)}">${esc(q)}</button></li>`).join("")}</ol>` : ""}
+  </div>`;}).join("");
 }
 function closeSide(){ document.body.classList.remove("side-open"); }
-function showConv(c, turn){
-  if (busy) return;
-  if (c !== cur){
-    saveCur(); cur = c;
-    chat.innerHTML = c.html; history = c.history; lastEvidence = c.evidence;
-    closePanel(); pullBinders([], []);
-  }
-  renderSide(); closeSide();
-  const target = turn ? chat.querySelector(`.msg.user[data-turn="${turn}"]`) : chat.querySelector(".msg.user");
-  (target || chat.firstElementChild)?.scrollIntoView({block:"start", behavior:"smooth"});
+function startConversation(){
+  cur = {id:newId("c"), profile:me.id, title:"", turns:[]};
+  history = []; lastEvidence = {};
+  chat.innerHTML = ""; closePanel(); pullBinders([], []); welcome(); setStatusLine();
+  renderSide();
 }
-$("#newq").onclick = ()=>{
+function turnsToHistory(turns){
+  return turns.slice(-4).flatMap(t=>[{role:"user", content:t.q}, {role:"assistant", content:t.text.replace(/\[E\d+\]/g,"").slice(0,3000)}]);
+}
+// Draw a saved or finished answer.
+function answerHtml(t){
+  modeUsed = t.mode || modeUsed;
+  let html = renderAnswer(t.text, t.evidence, t.cited);
+  if (t.error) html += `<div class="banner error"><b>Answer service unavailable</b>${esc(t.error)}</div>`;
+  html += figuresBlock(t.figures||[], t.evidence);
+  html += sourcesBlock(t.evidence, t.cited.length ? t.cited : (t.error ? t.evidence.slice(0,3).map(e=>e.id) : []));
+  return html;
+}
+async function openSaved(cid, index){
   if (busy) return;
-  if (cur.questions.length){ saveCur(); cur = newConvObj(); }
-  chat.innerHTML = ""; history = []; lastEvidence = {};
-  closePanel(); pullBinders([], []); welcome(); setStatusLine();
-  renderSide(); closeSide(); window.scrollTo({top:0, behavior:"smooth"}); q.focus();
-};
-$("#sideList").addEventListener("click", ev=>{
-  const b = ev.target.closest("[data-conv]"); if (!b) return;
-  const c = convs.find(x=>String(x.id)===b.dataset.conv); if (c) showConv(c, b.dataset.turn);
+  closeSide();
+  if (!cur || cid !== cur.id){
+    let c;
+    try { c = await Store.getChat(cid); } catch { c = null; }
+    if (!c){ alert("Couldn't open that conversation."); return; }
+    cur = {id:c.id, profile:me.id, title:c.title, turns:c.turns};
+    chat.innerHTML = ""; lastEvidence = {}; closePanel();
+    welcome(); setStatusLine();
+    c.turns.forEach((t,i)=>{
+      addMsg("user", esc(t.q), true).dataset.turn = cid+"-"+i;
+      const m = addMsg("bot", answerHtml(t), true); m.dataset.turn = cid+"-"+i; lastEvidence[m.dataset.turn] = t.evidence;
+    });
+    const last = c.turns[c.turns.length-1]; if (last) pullBinders(last.evidence, last.cited);
+    history = turnsToHistory(c.turns);
+    renderSide();
+  }
+  const target = chat.querySelector(`.msg.user[data-turn="${cid}-${index||0}"]`);
+  target?.scrollIntoView({block:"start", behavior:"smooth"});
+}
+$("#newq").onclick = ()=>{ if (busy || !me) return; startConversation(); closeSide(); window.scrollTo({top:0, behavior:"smooth"}); q.focus(); };
+$("#sideList").addEventListener("click", async ev=>{
+  const d = ev.target.closest("[data-delconv]");
+  if (d){
+    if (busy || !confirm("Delete this conversation?")) return;
+    await Store.deleteChat(me.id, d.dataset.delconv).catch(()=>{});
+    if (cur && cur.id===d.dataset.delconv) startConversation();
+    refreshSaved(); return;
+  }
+  const b = ev.target.closest("[data-conv]"); if (b) openSaved(b.dataset.conv, +b.dataset.i);
 });
 $("#menuBtn").onclick = ()=>document.body.classList.toggle("side-open");
 $("#sideScrim").onclick = closeSide;
-renderSide();
 
 /* ---------- asking ---------- */
 async function ask(question){
   question = question.trim();
-  if (!question || busy) return;
-  if (status.needs_code && !code){ await askCode(); if(!code) return; }
+  if (!question || busy || !me) return;
   busy = true; send.disabled = true; q.value = ""; grow();
-  const turn = String(Date.now());
+  const conv = cur, i = conv.turns.length, turn = conv.id + "-" + i;
   addMsg("user", esc(question)).dataset.turn = turn;
   const m = addMsg("bot", `<span class="typing" aria-label="Binder is searching"><i></i><i></i><i></i></span>`);
   m.dataset.turn = turn;
-  const conv = cur; conv.questions.push({text:question, turn}); renderSide();
+  if (!conv.title) conv.title = question.slice(0,200);
+  conv.turns.push({q:question, text:"", evidence:[], cited:[], figures:[], error:"", mode:""});
+  renderSide();
   const body = m.querySelector(".body");
-  let evidence = [], text = "", error = "";
+  let evidence = [], text = "", error = "", done = null;
   try {
     const res = await fetch("/api/ask", {method:"POST", headers:{"Content-Type":"application/json", ...(code?{"x-access-code":code}:{})},
-      body: JSON.stringify({question, history})});
-    if (res.status === 401){ code=""; try{sessionStorage.removeItem("binder-code")}catch{}; body.innerHTML = `<div class="banner error"><b>Access code needed</b>Ask your team for the code, then try again.</div>`; status.needs_code=true; return; }
+      body: JSON.stringify({question, history, role: me.role})});
+    if (res.status === 401){ code=""; remember("binder-code",""); body.innerHTML = `<div class="banner error"><b>Access code needed</b>Sign in again with your team's code.</div>`; conv.turns.pop(); renderSide(); return; }
     if (!res.ok) throw new Error("HTTP " + res.status);
     const reader = res.body.getReader(), dec = new TextDecoder(); let buf = "";
     for(;;){
-      const {value, done} = await reader.read(); if (done) break;
+      const {value, done:end} = await reader.read(); if (end) break;
       buf += dec.decode(value, {stream:true});
-      let i; while ((i = buf.indexOf("\n")) >= 0){
-        const line = buf.slice(0,i); buf = buf.slice(i+1); if(!line.trim()) continue;
+      let k; while ((k = buf.indexOf("\n")) >= 0){
+        const line = buf.slice(0,k); buf = buf.slice(k+1); if(!line.trim()) continue;
         const ev = JSON.parse(line);
-        if (ev.type==="evidence"){ evidence = ev.evidence; lastEvidence[turn] = evidence; modeUsed = ev.retrieval || modeUsed; }
+        if (ev.type==="evidence"){ evidence = ev.evidence; lastEvidence[turn] = evidence; modeUsed = ev.retrieval || modeUsed; conv.turns[i].mode = modeUsed; }
         else if (ev.type==="delta"){ text += ev.text; body.innerHTML = renderAnswer(text, evidence, null); }
         else if (ev.type==="error"){ error = ev.message; }
-        else if (ev.type==="done"){
-          let html = renderAnswer(text, evidence, ev.cited);
-          if (error) html += `<div class="banner error"><b>Answer service unavailable</b>${esc(error)}</div>`;
-          html += figuresBlock(ev.figures, evidence);
-          html += sourcesBlock(evidence, ev.cited.length ? ev.cited : (error ? evidence.slice(0,3).map(e=>e.id) : []));
-          body.innerHTML = html;
-          pullBinders(evidence, ev.cited);
-        }
+        else if (ev.type==="done"){ done = ev; }
       }
     }
-    history.push({role:"user", content:question}, {role:"assistant", content:text.replace(/\[E\d+\]/g,"").slice(0,3000)});
-    history = history.slice(-8); conv.history = history;
+    if (!done) throw new Error("stream ended early");
+    Object.assign(conv.turns[i], {text, evidence, cited:done.cited, figures:done.figures, error});
+    body.innerHTML = answerHtml(conv.turns[i]);
+    pullBinders(evidence, done.cited);
+    history = turnsToHistory(conv.turns);
+    Store.saveChat(conv).then(refreshSaved).catch(()=>{ body.insertAdjacentHTML("beforeend", `<p class="save-note">Not saved to history (couldn't reach the database).</p>`); });
   } catch (err){
+    conv.turns.splice(i, 1); renderSide();
     body.innerHTML = `<div class="banner error"><b>Couldn't reach Binder</b>Check your connection and try again.</div>`;
   } finally {
     busy = false; send.disabled = !q.value.trim();
     m.scrollIntoView({block:"end", behavior:"smooth"});
   }
 }
-function askCode(){
-  return new Promise(resolve=>{
-    const dlg = $("#codeDlg"); dlg.showModal();
-    $("#codeForm").onsubmit = ()=>{ code = $("#codeInput").value.trim(); try{sessionStorage.setItem("binder-code",code)}catch{}; resolve(); };
-    dlg.onclose = ()=>resolve();
-  });
-}
 function grow(){ q.style.height="auto"; q.style.height=Math.min(q.scrollHeight,140)+"px"; }
 q.addEventListener("input", ()=>{ grow(); send.disabled = busy || !q.value.trim(); });
 q.addEventListener("keydown", ev=>{ if(ev.key==="Enter" && !ev.shiftKey){ ev.preventDefault(); ask(q.value); } });
 $("#ask").addEventListener("submit", ev=>{ ev.preventDefault(); ask(q.value); });
 
-welcome();
 const MODE_NAMES = {bm25:"Keyword (BM25)", semantic:"Meaning-based", hybrid:"Hybrid (keyword + meaning)"};
 function setStatusLine(){
   const el = $("#statusLine");
   if (el && status.passages && !status.llm) el.textContent = "AI answers are off on this server, so Binder will show the matching passages instead.";
 }
-fetch("/api/status").then(r=>r.json()).then(s=>{
-  status = s; setStatusLine();
-  const picked = s.retrieval_evaluated === s.retrieval ? " · picked by evaluation" : "";
-  $("#sideFoot").innerHTML = `<div><b>Search:</b> ${esc(MODE_NAMES[s.retrieval]||s.retrieval)}${picked}</div>
+/* ---------- start ---------- */
+fetch("/api/status").then(r=>r.json()).catch(()=>({})).then(async s=>{
+  status = {...status, ...s};
+  const picked = s.retrieval_evaluated && s.retrieval_evaluated === s.retrieval ? " · picked by evaluation" : "";
+  if (s.passages) $("#sideFoot").innerHTML = `<div><b>Search:</b> ${esc(MODE_NAMES[s.retrieval]||s.retrieval)}${picked}</div>
     <div><b>Answers:</b> ${s.llm ? esc(s.model) : "off (passages only)"}</div>
+    <div><b>History:</b> ${s.storage ? "saved in the database" : "saved in this browser"}</div>
     <div>${s.passages} passages · 6 documents</div>`;
-}).catch(()=>{});
+  const signedIn = !status.needs_code || code;
+  const saved = recall("binder-profile");
+  if (signedIn && saved){
+    try { const p = (await Store.profiles()).find(x=>x.id===saved); if (p){ enterApp(p); return; } }
+    catch (e){ if (e.status===401){ code=""; remember("binder-code",""); } }
+  }
+  if (signedIn && recall("binder-welcomed")) showPicker(); else showWelcome();
+  remember("binder-welcomed", "1");
+});
 </script>
 </body>
 </html>

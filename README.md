@@ -78,8 +78,24 @@ you have permission to publish them.
 | `AZURE_OPENAI_EMBED_DEPLOYMENT` | `text-embedding-3-large` | Deployment name of the embedding model |
 | `BINDER_RETRIEVAL` | from evaluation | Force `bm25`, `semantic` or `hybrid` |
 | `BINDER_EFFORT` | `low` | Reasoning effort; `low` keeps replies fast |
-| `BINDER_ACCESS_CODE` | empty | Shared password for asking questions |
+| `BINDER_ACCESS_CODE` | empty | Shared password asked for on the welcome page |
+| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | — | Set by Vercel's Upstash for Redis integration; saves users and history |
 | `LLM_PROVIDER` | `azure_openai` if its key is set | `anthropic` to use Claude (`ANTHROPIC_API_KEY`, `BINDER_MODEL`) |
+
+## Users and saved history
+
+Opening Binder shows a welcome page (it asks for `BINDER_ACCESS_CODE` if one is
+set), then **Who's using Binder?**, where people pick or add a user with a role
+(Technician, Operator, Student, Supervisor). Binder adjusts how much detail it
+gives to the role. Each user's conversations are listed in the sidebar.
+
+History is saved in **Upstash Redis** when it is connected: in Vercel, open
+**Storage → Create → Upstash for Redis** (free plan), connect it to this project,
+and redeploy. That adds `KV_REST_API_URL` and `KV_REST_API_TOKEN`. Without it,
+users and history are saved in each person's browser only.
+
+Users are a convenience, not accounts: anyone with the access code can pick any
+user. Don't store anything private in questions.
 
 ## Changing the documents
 

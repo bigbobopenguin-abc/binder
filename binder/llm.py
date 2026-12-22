@@ -82,9 +82,11 @@ def format_evidence(passages: list[dict]) -> str:
     return "EVIDENCE\n\n" + "\n\n".join(lines)
 
 
-def build_messages(question: str, history: list[dict], passages: list[dict]) -> list[dict]:
+def build_messages(question: str, history: list[dict], passages: list[dict],
+                   role: str | None = None) -> list[dict]:
     msgs = [{"role": m["role"], "content": m["content"]} for m in history]
-    msgs.append({"role": "user", "content": f"{format_evidence(passages)}\n\nQUESTION: {question}"})
+    who = f"ASKED BY: a {role.lower()} (match the level of detail to them; the rules stay the same)\n" if role else ""
+    msgs.append({"role": "user", "content": f"{format_evidence(passages)}\n\n{who}QUESTION: {question}"})
     return msgs
 
 
@@ -96,8 +98,9 @@ def configured() -> bool:
     return False
 
 
-def stream_answer(question: str, history: list[dict], passages: list[dict]) -> Iterator[str]:
-    messages = build_messages(question, history, passages)
+def stream_answer(question: str, history: list[dict], passages: list[dict],
+                  role: str | None = None) -> Iterator[str]:
+    messages = build_messages(question, history, passages, role)
     if PROVIDER == "azure_openai":
         yield from _stream_azure_openai(messages)
     elif PROVIDER == "anthropic":

@@ -14,12 +14,15 @@ import re
 import secrets
 from pathlib import Path
 
+import time
+from typing import Literal
+
 from fastapi import FastAPI, Header, HTTPException
 from fastapi.responses import StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from binder import llm
+from binder import llm, store
 from binder.retrieval import active_mode, evaluated_mode, get_index
 
 ROOT = Path(__file__).resolve().parent
@@ -35,9 +38,14 @@ class Turn(BaseModel):
     content: str = Field(max_length=4000)
 
 
+ROLES = ("Technician", "Operator", "Student", "Supervisor")
+ID = r"^[A-Za-z0-9_-]{6,40}$"
+
+
 class Ask(BaseModel):
     question: str = Field(min_length=2, max_length=500)
     history: list[Turn] = Field(default_factory=list, max_length=12)
+    role: Literal[ROLES] | None = None
 
 
 def check_code(code: str | None) -> None:
@@ -49,6 +57,7 @@ def public_passage(p: dict, n: int) -> dict:
     return {
         "id": f"E{n}", "file": p["file"], "where": p["where"], "page": p["page"],
         "authority": p["authority"], "url": p["url"], "text": p["text"],
+        "pid": p["id"],
         "boxes": p.get("boxes", []),
         "found_by": p.get("found_by", {}),
         "page_image": f"/pages/{Path(p['file']).stem}-p{p['page']}.jpg" if p["page"] else None,
@@ -66,6 +75,113 @@ def extractive(passages: list[dict]) -> str:
     return "\n".join(out)
 
 
+# ---------- sign-in, users and saved conversations ----------
+
+class Login(BaseModel):
+    code: str = Field(default="", max_length=200)
+
+
+@app.post("/api/login")
+def login(body: Login):
+    check_code(body.code)
+    return {"ok": True}
+
+
+class Profile(BaseModel):
+    id: str = Field(pattern=ID)
+    name: str = Field(min_length=1, max_length=40)
+    role: Literal[ROLES]
+    color: str = Field(default="#F2C01D", pattern=r"^#[0-9A-Fa-f]{6}$")
+
+
+class SavedEvidence(BaseModel):
+    pid: str = Field(max_length=120)
+    found_by: dict[str, int] = Field(default_factory=dict)
+
+
+class SavedTurn(BaseModel):
+    q: str = Field(max_length=500)
+    text: str = Field(max_length=8000)
+    mode: str = Field(default="", max_length=20)
+    cited: list[str] = Field(default_factory=list, max_length=20)
+    error: str = Field(default="", max_length=300)
+    ev: list[SavedEvidence] = Field(default_factory=list, max_length=12)
+    figures: list[dict] = Field(default_factory=list, max_length=MAX_FIGURES)
+
+
+class Chat(BaseModel):
+    profile: str = Field(pattern=ID)
+    title: str = Field(max_length=200)
+    turns: list[SavedTurn] = Field(max_length=40)
+
+
+def need_store() -> None:
+    if not store.available():
+        raise HTTPException(status_code=503, detail="No database connected")
+
+
+@app.get("/api/profiles")
+def profiles(x_access_code: str | None = Header(default=None)):
+    check_code(x_access_code); need_store()
+    return store.list_profiles()
+
+
+@app.post("/api/profiles")
+def save_profile(body: Profile, x_access_code: str | None = Header(default=None)):
+    check_code(x_access_code); need_store()
+    old = store.get_profile(body.id) or {}
+    try:
+        return store.save_profile({**body.model_dump(), "created": old.get("created", int(time.time()))})
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@app.delete("/api/profiles/{pid}")
+def delete_profile(pid: str, x_access_code: str | None = Header(default=None)):
+    check_code(x_access_code); need_store()
+    store.delete_profile(pid)
+    return {"ok": True}
+
+
+@app.get("/api/profiles/{pid}/chats")
+def chats(pid: str, x_access_code: str | None = Header(default=None)):
+    check_code(x_access_code); need_store()
+    return store.list_chats(pid)
+
+
+@app.get("/api/chats/{cid}")
+def get_chat(cid: str, x_access_code: str | None = Header(default=None)):
+    """A saved conversation, with each turn's sources looked up again from the index."""
+    check_code(x_access_code); need_store()
+    chat = store.get_chat(cid)
+    if not chat:
+        raise HTTPException(status_code=404, detail="Not found")
+    by_id = get_index().by_id
+    for t in chat["turns"]:
+        t["evidence"] = [public_passage({**by_id[e["pid"]], "found_by": e["found_by"]}, n)
+                         for n, e in enumerate(t.pop("ev"), 1) if e["pid"] in by_id]
+    return chat
+
+
+@app.put("/api/chats/{cid}")
+def put_chat(cid: str, body: Chat, x_access_code: str | None = Header(default=None)):
+    check_code(x_access_code); need_store()
+    if not body.turns:
+        raise HTTPException(status_code=400, detail="Empty conversation")
+    old = store.get_chat(cid)
+    if old and old["profile"] != body.profile:
+        raise HTTPException(status_code=409, detail="Conversation belongs to another user")
+    store.save_chat({"id": cid, **body.model_dump(), "updated": int(time.time() * 1000)})
+    return {"ok": True}
+
+
+@app.delete("/api/profiles/{pid}/chats/{cid}")
+def delete_chat(pid: str, cid: str, x_access_code: str | None = Header(default=None)):
+    check_code(x_access_code); need_store()
+    store.delete_chat(pid, cid)
+    return {"ok": True}
+
+
 @app.get("/api/status")
 def status():
     ix = get_index()
@@ -76,6 +192,7 @@ def status():
         "retrieval": active_mode(),
         "retrieval_evaluated": evaluated_mode(),
         "needs_code": bool(ACCESS_CODE),
+        "storage": store.available(),
         "passages": len(ix.passages),
         "figures": len(ix.figures),
     }
@@ -105,7 +222,7 @@ def ask(body: Ask, x_access_code: str | None = Header(default=None)):
         text = ""
         try:
             if llm.configured() and hits:
-                for chunk in llm.stream_answer(body.question, history, hits):
+                for chunk in llm.stream_answer(body.question, history, hits, body.role):
                     text += chunk
                     yield json.dumps({"type": "delta", "text": chunk}) + "\n"
             else:
