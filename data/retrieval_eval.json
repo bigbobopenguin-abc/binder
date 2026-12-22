@@ -305,6 +305,5 @@
     }
   ],
   "best_by_hit_at_5": "semantic",
-  "chosen": null,
-  "note": "chosen is left empty on purpose: the team has not picked a mode yet, so the live site keeps its default (hybrid)."
+  "chosen": "semantic"
 }
