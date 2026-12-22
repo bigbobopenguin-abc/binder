@@ -3,3 +3,5 @@
 .vercel/
 __pycache__/
 .pytest_cache/
+answer_review.jsonl
+.venv/

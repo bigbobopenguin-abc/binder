@@ -501,6 +501,12 @@ header h1,.w-title,.p-title,.side-brand,.p-brand,.pform h2{font-family:var(--ste
 .uav{font-weight:800}
 .w-go,.newq,.pf-btns .w-go{font-weight:800;letter-spacing:.08em}
 .side-h,.pf-l,.w-code label,.w-kicker{font-weight:800}
+.scope{display:flex;align-items:center;gap:8px;max-width:760px;margin:0 auto 6px;font-size:13px;color:var(--ink-2)}
+.scope select{max-width:70%;padding:5px 10px;border-radius:7px;background:white;color:var(--ink);border:1px solid var(--line);font:inherit}
+.scope select:has(option:checked:not([value=""])){border-color:var(--red);font-weight:600}
+.body .cite[data-e]{white-space:normal;overflow-wrap:anywhere;line-height:1.35!important;text-align:left}
+.body .cite[data-e]:focus-visible,.scope select:focus-visible{outline:3px solid #2762ab;outline-offset:3px}
+main{padding-bottom:230px}
 </style>
 </head>
 <body>
@@ -588,6 +594,9 @@ header h1,.w-title,.p-title,.side-brand,.p-brand,.pform h2{font-family:var(--ste
     <span class="v-bars" id="vBars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
     <span class="v-hint">tap the mic to stop</span>
   </div>
+  <label class="scope">Search in
+    <select id="scope" aria-label="Search in"><option value="">All documents</option></select>
+  </label>
   <form id="ask">
     <button class="attach" id="attach" type="button" aria-label="Add a photo of your printer or print" title="Add a photo (up to 3), or paste one with Ctrl+V">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>
@@ -634,11 +643,11 @@ const DOCS = {
     about:"Spreadsheet our team made from the handbook: seven maintenance entries with source pages. Used to test Excel files."},
 };
 const EXAMPLES = [
-  ["How do I clean the textured print sheet?", "steps + figure"],
+  ["How do I clean the textured print sheet?", "sheet care"],
   ["Can I print from an SD card?", "the two documents disagree"],
   ["How do I load filament?", "shows the handbook figure"],
   ["What temperature should I print at?", "Binder asks which material"],
-  ["Who do I call in an emergency?", "site-specific answer"],
+  ["How do I check the fans?", "try the Excel maintenance sheet"],
 ];
 
 const $ = s => document.querySelector(s);
@@ -649,6 +658,7 @@ let code = (()=>{try{return localStorage.getItem("binder-code")||""}catch{return
 /* ---------- shelf ---------- */
 const shelf = $("#shelf"), binders = {};
 for (const [file, d] of Object.entries(DOCS)) {
+  $("#scope").add(new Option(d.short+" · "+d.kind,file));
   const b = document.createElement("button");
   b.className = "binder " + d.cls;
   b.setAttribute("aria-label", `${d.short} (${d.kind}): show details`);
@@ -715,8 +725,8 @@ function renderAnswer(text, evidence, valid){
     const e = evidence.find(x=>x.id==="E"+n);
     if (!e || (valid && !valid.includes(e.id))) return "";
     const d = DOCS[e.file] || {short:e.file, cls:""};
-    const where = e.page ? "p. "+e.page : e.where.replace(/^section /,"").replace(/^sheet /,"");
-    return `<button class="cite ${d.cls==="derived"?"derived":""}" data-e="${e.id}" title="${esc(e.file+', '+e.where)}">${esc(d.short)} · ${esc(where)}</button>`;
+    const where = e.reference_page ? e.where.replace("reference p.", "ref. p.") : e.page ? "p. "+e.page : e.where.replace(/^section /,"").replace(/^sheet /,"");
+    return `<button class="cite ${d.cls==="derived"?"derived":""}" data-e="${e.id}" title="${esc(e.file+', '+e.where)}">${esc(e.file)} · ${esc(where)}</button>`;
   });
   if (opts.length) html += `<div class="opts" role="group" aria-label="Choose an answer">${opts.map(o=>`<button class="opt" data-opt="${esc(o)}">${esc(o)}</button>`).join("")}<button class="opt other" data-other="1">Other…</button></div>`;
   return html;
@@ -742,7 +752,7 @@ function sourcesBlock(evidence, cited){
 }
 function figuresBlock(figs, evidence){
   if (!figs.length) return "";
-  return `<div class="figs">${figs.map(f=>`<button class="fig" data-fig="${esc(f.src)}" data-file="${esc(f.file)}" data-page="${f.page}" data-e="${f.evidence}"><img src="${esc(f.src)}" alt="Figure from ${esc(f.file)} page ${f.page}" loading="lazy"><span>${esc(f.caption)}<br><b>${esc((DOCS[f.file]||{}).short||f.file)} · p. ${f.page}</b></span></button>`).join("")}</div>`;
+  return `<div class="figs">${figs.map(f=>`<button class="fig" data-fig="${esc(f.src)}" data-file="${esc(f.file)}" data-page="${f.page}" data-e="${f.evidence}"><img src="${esc(f.src)}" alt="${esc(f.caption)} from ${esc(f.file)} page ${f.page}" loading="lazy"><span>${esc(f.caption)}<br><b>${esc((DOCS[f.file]||{}).short||f.file)} · p. ${f.page}</b></span></button>`).join("")}</div>`;
 }
 
 function addMsg(role, html, quiet){
@@ -779,8 +789,9 @@ function openEvidence(id, store, turnKey){
   const marks = (e.boxes||[]).map(([x0,y0,x1,y1])=>
     `<span class="mark" style="left:${x0*100}%;top:${y0*100}%;width:${(x1-x0)*100}%;height:${(y1-y0)*100}%"></span>`).join("");
   const img = e.page_image ? `<div class="page"><img src="${e.page_image}" alt="Page ${e.page} of ${esc(e.file)}">${marks}</div>` : `<pre>${esc(e.text)}</pre>`;
+  const location = e.reference_page ? '<p>Numbered reading copy. The original location is shown above.</p>' : "";
   const note = marks ? `<p class="hl-note"><span class="swatch"></span>Highlighted: the part of the page this answer used.</p>` : "";
-  $("#vBody").innerHTML = `${note}${img}${link}`;
+  $("#vBody").innerHTML = `${location}${note}${img}${link}`;
   $("#vBody").scrollTop = 0;
   openPanel();
   const first = $("#vBody .mark");
@@ -1111,6 +1122,7 @@ function renderSide(){
 }
 function closeSide(){ document.body.classList.remove("side-open"); }
 function startConversation(){
+  $("#scope").value = "";
   cur = {id:newId("c"), profile:me.id, title:"", turns:[]};
   history = []; lastEvidence = {};
   chat.innerHTML = ""; closePanel(); pullBinders([], []); welcome(); setStatusLine(); updatePanelCount();
@@ -1123,7 +1135,7 @@ function turnsToHistory(turns){
 function answerHtml(t){
   modeUsed = t.mode || modeUsed;
   let html = renderAnswer(t.text, t.evidence, t.cited);
-  if (t.error) html += `<div class="banner error"><b>Answer service unavailable</b>${esc(t.error)}</div>`;
+  if (t.error) html += `<div class="banner error"><b>Answer unavailable</b>${esc(t.error)}</div>`;
   if (t.photos && t.seen) html += `<p class="seen"><b>Binder saw:</b> ${esc(t.seen)}</p>`;
   for (const n of (t.notes||[])) html += `<div class="banner safety"><b>Safety note for Singapore</b>${esc(n)}</div>`;
   html += figuresBlock(t.figures||[], t.evidence);
@@ -1134,6 +1146,7 @@ async function openSaved(cid, index){
   if (busy) return;
   closeSide();
   if (!cur || cid !== cur.id){
+    $("#scope").value = "";
     let c;
     try { c = await Store.getChat(cid); } catch { c = null; }
     if (!c){ alert("Couldn't open that conversation."); return; }
@@ -1331,7 +1344,7 @@ async function ask(question){
   let evidence = [], text = "", error = "", done = null;
   try {
     const res = await fetch("/api/ask", {method:"POST", headers:{"Content-Type":"application/json", ...(code?{"x-access-code":code}:{})},
-      body: JSON.stringify({question, history, role: me.role, name: me.name, images: imgs})});
+      body: JSON.stringify({question, source: $("#scope").value || null, history, role: me.role, name: me.name, images: imgs})});
     if (res.status === 413){ throw Object.assign(new Error("too big"), {tooBig:true}); }
     if (res.status === 401){ code=""; remember("binder-code",""); body.innerHTML = `<div class="banner error"><b>Access code needed</b>Sign in again with your team's code.</div>`; conv.turns.pop(); renderSide(); return; }
     if (!res.ok) throw new Error("HTTP " + res.status);
@@ -1342,7 +1355,7 @@ async function ask(question){
       let k; while ((k = buf.indexOf("\n")) >= 0){
         const line = buf.slice(0,k); buf = buf.slice(k+1); if(!line.trim()) continue;
         const ev = JSON.parse(line);
-        if (ev.type==="evidence"){ evidence = ev.evidence; lastEvidence[turn] = evidence; modeUsed = ev.retrieval || modeUsed; conv.turns[i].mode = modeUsed; conv.turns[i].seen = ev.seen || ""; }
+        if (ev.type==="evidence"){ evidence = ev.evidence; body.innerHTML = '<span class="status">Checking sources…</span>'; lastEvidence[turn] = evidence; modeUsed = ev.retrieval || modeUsed; conv.turns[i].mode = modeUsed; conv.turns[i].seen = ev.seen || ""; }
         else if (ev.type==="delta"){ text += ev.text; body.innerHTML = renderAnswer(text, evidence, null); }
         else if (ev.type==="error"){ error = ev.message; }
         else if (ev.type==="done"){ done = ev; }

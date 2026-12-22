@@ -1,0 +1,216 @@
+{
+ "chosen": null,
+ "k": 5,
+ "questions": 40,
+ "embedding_model": null,
+ "results": {
+  "bm25": {
+   "hit_at_5": 0.9,
+   "mrr": 0.675,
+   "hit_at_5_direct": 0.958,
+   "hit_at_5_paraphrase": 0.8
+  }
+ },
+ "per_question": [
+  {
+   "question": "How do I load filament?",
+   "type": "direct",
+   "bm25": 1
+  },
+  {
+   "question": "How do I unload filament?",
+   "type": "direct",
+   "bm25": 1
+  },
+  {
+   "question": "How do I change the nozzle?",
+   "type": "direct",
+   "bm25": 1
+  },
+  {
+   "question": "What nozzle diameter is installed by default?",
+   "type": "direct",
+   "bm25": 1
+  },
+  {
+   "question": "How do I clean the textured print sheet?",
+   "type": "direct",
+   "bm25": 1
+  },
+  {
+   "question": "Can I use acetone on the satin sheet?",
+   "type": "direct",
+   "bm25": 5
+  },
+  {
+   "question": "What voltage does the printer need?",
+   "type": "direct",
+   "bm25": 1
+  },
+  {
+   "question": "What does the selftest check when I first switch the printer on?",
+   "type": "direct",
+   "bm25": 1
+  },
+  {
+   "question": "How do I update the firmware?",
+   "type": "direct",
+   "bm25": 1
+  },
+  {
+   "question": "How do I connect the printer to Wi-Fi?",
+   "type": "direct",
+   "bm25": 1
+  },
+  {
+   "question": "What nozzle and bed temperature should I use for PETG?",
+   "type": "direct",
+   "bm25": 1
+  },
+  {
+   "question": "How do I lubricate the bearings?",
+   "type": "direct",
+   "bm25": 1
+  },
+  {
+   "question": "How do I check the belt tension?",
+   "type": "direct",
+   "bm25": 3
+  },
+  {
+   "question": "What is the print volume of the MK4?",
+   "type": "direct",
+   "bm25": 1
+  },
+  {
+   "question": "How do I add supports in PrusaSlicer?",
+   "type": "direct",
+   "bm25": 3
+  },
+  {
+   "question": "How do I export G-code from PrusaSlicer?",
+   "type": "direct",
+   "bm25": 3
+  },
+  {
+   "question": "What comes in the box with the printer?",
+   "type": "direct",
+   "bm25": null
+  },
+  {
+   "question": "How do I disconnect the power cable safely?",
+   "type": "direct",
+   "bm25": 1
+  },
+  {
+   "question": "Who do I contact in an emergency?",
+   "type": "direct",
+   "bm25": 4
+  },
+  {
+   "question": "How should empty filament spools be recycled?",
+   "type": "direct",
+   "bm25": 1
+  },
+  {
+   "question": "Plastic is not coming out of the nozzle",
+   "type": "paraphrase",
+   "bm25": 1
+  },
+  {
+   "question": "My print won't stay stuck to the bed",
+   "type": "paraphrase",
+   "bm25": null
+  },
+  {
+   "question": "The first layer looks squashed or too high",
+   "type": "paraphrase",
+   "bm25": null
+  },
+  {
+   "question": "How do I get a finished part off the plate?",
+   "type": "paraphrase",
+   "bm25": 1
+  },
+  {
+   "question": "Is it okay to wipe the sheet with nail polish remover?",
+   "type": "paraphrase",
+   "bm25": 5
+  },
+  {
+   "question": "Can I put a different size nozzle on?",
+   "type": "paraphrase",
+   "bm25": 1
+  },
+  {
+   "question": "How do I get my print file onto the printer?",
+   "type": "paraphrase",
+   "bm25": 5
+  },
+  {
+   "question": "Which plastic is easiest for beginners?",
+   "type": "paraphrase",
+   "bm25": 2
+  },
+  {
+   "question": "The fan keeps giving an error",
+   "type": "paraphrase",
+   "bm25": 5
+  },
+  {
+   "question": "What should I do after the print is done before touching it?",
+   "type": "paraphrase",
+   "bm25": null
+  },
+  {
+   "question": "Can I print from an SD card?",
+   "type": "conflict",
+   "bm25": 1
+  },
+  {
+   "question": "Does the extruder gear need oil?",
+   "type": "paraphrase",
+   "bm25": 2
+  },
+  {
+   "question": "Why are the layers of my print shifted sideways?",
+   "type": "paraphrase",
+   "bm25": 1
+  },
+  {
+   "question": "How tight should the belts be?",
+   "type": "direct",
+   "bm25": 1
+  },
+  {
+   "question": "How do I check the motor pulley set screws?",
+   "type": "direct",
+   "bm25": 1
+  },
+  {
+   "question": "How do I clean the hotend?",
+   "type": "direct",
+   "bm25": 2
+  },
+  {
+   "question": "What tools do I need for regular maintenance?",
+   "type": "direct",
+   "bm25": 1
+  },
+  {
+   "question": "What should I check every year?",
+   "type": "paraphrase",
+   "bm25": 5
+  },
+  {
+   "question": "Can I clean the steel sheet with window cleaner?",
+   "type": "paraphrase",
+   "bm25": 1
+  },
+  {
+   "question": "My print moved halfway through",
+   "type": "paraphrase",
+   "bm25": 4
+  }
+ ]
+}

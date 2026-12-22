@@ -3,7 +3,7 @@
 40 questions used to measure Hit@5 (is the right page in the top 5 search results?).
 Types: **direct** uses the documents' own words, **paraphrase** uses everyday words, **conflict** is where two documents disagree.
 
-Keyword search (BM25) result: Hit@5 82% overall, direct 92%, paraphrase 67%, MRR 0.62. Hybrid search (used on the live site) is not scored yet.
+Baseline keyword search (BM25) result: Hit@5 82% overall, direct 92%, paraphrase 67%, MRR 0.62. The saved comparison scored hybrid at 95% and semantic at 97.5%. See `data/bm25_eval.json` for the updated offline run.
 
 | # | Question | Type | Should find | BM25 rank |
 |---|---|---|---|---|
@@ -48,5 +48,5 @@ Keyword search (BM25) result: Hit@5 82% overall, direct 92%, paraphrase 67%, MRR
 | 39 | Can I clean the steel sheet with window cleaner? | paraphrase | Prusa_KB_Regular_Maintenance_MK4.pdf p. 2<br>MK4_Handbook_1.02.pdf p. 10, 58 | 1 |
 | 40 | My print moved halfway through | paraphrase | Prusa_KB_Layer_Shifting.pdf p. 1, 2, 4, 6 | not found (miss) |
 
-BM25 rank = position of the first correct page in the keyword search results (1 is best). A miss is anything below 5.
+BM25 rank = position of the first correct page in the keyword search results (1 is best). A miss means no expected page appeared among the first five passages.
 Source: `tests/retrieval_questions.json`; results: `data/retrieval_eval.json`; run `python scripts/eval_retrieval.py`.

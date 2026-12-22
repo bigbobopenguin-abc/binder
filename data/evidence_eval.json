@@ -1,0 +1,161 @@
+{
+  "scope": "Development cases. Document or cited page supplied. No model generation.",
+  "scoped": {
+    "n": 10,
+    "top1": 10,
+    "top5": 10,
+    "cases": [
+      {
+        "question": "How do I clean the print sheet?",
+        "expected": "MK4_Quick_Guide_Derived-s1",
+        "first": "MK4_Quick_Guide_Derived-s1",
+        "rank": 1
+      },
+      {
+        "question": "What does the textured sheet section say?",
+        "expected": "MK4_Quick_Guide_Derived-s2",
+        "first": "MK4_Quick_Guide_Derived-s2",
+        "rank": 1
+      },
+      {
+        "question": "What about a satin sheet?",
+        "expected": "MK4_Quick_Guide_Derived-s3",
+        "first": "MK4_Quick_Guide_Derived-s3",
+        "rank": 1
+      },
+      {
+        "question": "Which documents disagree about SD cards?",
+        "expected": "MK4_Quick_Guide_Derived-s4",
+        "first": "MK4_Quick_Guide_Derived-s4",
+        "rank": 1
+      },
+      {
+        "question": "Which component needs lubricant on smooth rods?",
+        "expected": "MK4_Maintenance_Extract-Maintenance-r5",
+        "first": "MK4_Maintenance_Extract-Maintenance-r5",
+        "rank": 1
+      },
+      {
+        "question": "When should I check both fans?",
+        "expected": "MK4_Maintenance_Extract-Maintenance-r6",
+        "first": "MK4_Maintenance_Extract-Maintenance-r6",
+        "rank": 1
+      },
+      {
+        "question": "What is the feeding gear entry?",
+        "expected": "MK4_Maintenance_Extract-Maintenance-r7",
+        "first": "MK4_Maintenance_Extract-Maintenance-r7",
+        "rank": 1
+      },
+      {
+        "question": "Where are the electrical connectors mentioned?",
+        "expected": "MK4_Maintenance_Extract-Maintenance-r8",
+        "first": "MK4_Maintenance_Extract-Maintenance-r8",
+        "rank": 1
+      },
+      {
+        "question": "How should a textured sheet be cleaned?",
+        "expected": "MK4_Maintenance_Extract-Maintenance-r3",
+        "first": "MK4_Maintenance_Extract-Maintenance-r3",
+        "rank": 1
+      },
+      {
+        "question": "Find the row for satin sheets",
+        "expected": "MK4_Maintenance_Extract-Maintenance-r4",
+        "first": "MK4_Maintenance_Extract-Maintenance-r4",
+        "rank": 1
+      }
+    ]
+  },
+  "figures": {
+    "n": 14,
+    "top1": 14,
+    "previous_top1": 4,
+    "cases": [
+      {
+        "question": "Where is the main electronics board?",
+        "expected": "MK4_Handbook_1.02-p12-f2",
+        "first": "MK4_Handbook_1.02-p12-f2",
+        "previous": "MK4_Handbook_1.02-p12-f1"
+      },
+      {
+        "question": "Show the quick swap nozzles",
+        "expected": "MK4_Handbook_1.02-p12-f1",
+        "first": "MK4_Handbook_1.02-p12-f1",
+        "previous": "MK4_Handbook_1.02-p12-f1"
+      },
+      {
+        "question": "Show a bed preheat error",
+        "expected": "MK4_Handbook_1.02-p17-f2",
+        "first": "MK4_Handbook_1.02-p17-f2",
+        "previous": "MK4_Handbook_1.02-p17-f1"
+      },
+      {
+        "question": "Where is the power cable?",
+        "expected": "MK4_Handbook_1.02-p17-f1",
+        "first": "MK4_Handbook_1.02-p17-f1",
+        "previous": "MK4_Handbook_1.02-p17-f1"
+      },
+      {
+        "question": "What does the filament sensor length prompt look like?",
+        "expected": "MK4_Handbook_1.02-p22-f1",
+        "first": "MK4_Handbook_1.02-p22-f1",
+        "previous": "MK4_Handbook_1.02-p22-f1"
+      },
+      {
+        "question": "How do I cut the filament tip?",
+        "expected": "MK4_Handbook_1.02-p23-f1",
+        "first": "MK4_Handbook_1.02-p23-f1",
+        "previous": "MK4_Handbook_1.02-p23-f1"
+      },
+      {
+        "question": "Where do I insert filament into the extruder?",
+        "expected": "MK4_Handbook_1.02-p23-f2",
+        "first": "MK4_Handbook_1.02-p23-f2",
+        "previous": "MK4_Handbook_1.02-p23-f1"
+      },
+      {
+        "question": "Show material selection during preheating",
+        "expected": "MK4_Handbook_1.02-p23-f3",
+        "first": "MK4_Handbook_1.02-p23-f3",
+        "previous": "MK4_Handbook_1.02-p23-f1"
+      },
+      {
+        "question": "Show the loading progress screen",
+        "expected": "MK4_Handbook_1.02-p23-f4",
+        "first": "MK4_Handbook_1.02-p23-f4",
+        "previous": "MK4_Handbook_1.02-p23-f1"
+      },
+      {
+        "question": "Where do I create Wi-Fi credentials?",
+        "expected": "MK4_Handbook_1.02-p34-f2",
+        "first": "MK4_Handbook_1.02-p34-f2",
+        "previous": "MK4_Handbook_1.02-p34-f1"
+      },
+      {
+        "question": "Compare nozzle diameter and print time",
+        "expected": "MK4_Handbook_1.02-p35-f2",
+        "first": "MK4_Handbook_1.02-p35-f2",
+        "previous": "MK4_Handbook_1.02-p35-f1"
+      },
+      {
+        "question": "Show the staircase effect",
+        "expected": "Prusa_KB_Layer_Shifting-p1-f3",
+        "first": "Prusa_KB_Layer_Shifting-p1-f3",
+        "previous": "Prusa_KB_Layer_Shifting-p1-f1"
+      },
+      {
+        "question": "What does a Y-axis shift look like?",
+        "expected": "Prusa_KB_Layer_Shifting-p1-f2",
+        "first": "Prusa_KB_Layer_Shifting-p1-f2",
+        "previous": "Prusa_KB_Layer_Shifting-p1-f1"
+      },
+      {
+        "question": "Where are the fan screws?",
+        "expected": "Prusa_KB_Regular_Maintenance_MK4-p2-f3",
+        "first": "Prusa_KB_Regular_Maintenance_MK4-p2-f3",
+        "previous": "Prusa_KB_Regular_Maintenance_MK4-p2-f1"
+      }
+    ]
+  }
+}

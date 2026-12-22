@@ -8,6 +8,44 @@ Clicking a source opens that page with the lines Binder used highlighted.
 
 EG2A57 AI Engineering Project, team 67ATE9.
 
+## Run from the project root
+
+Use Python 3.12 in an isolated environment. The index, preview pages and figure labels
+are included. Run these commands from the folder containing app.py.
+
+```sh
+python -m venv .venv
+# Windows PowerShell
+.venv\Scripts\Activate.ps1
+# On macOS or Linux use source .venv/bin/activate instead.
+python -m pip install -r requirements-dev.txt
+python -m pytest -q
+python -m uvicorn app:app --host 127.0.0.1 --port 8000
+```
+
+Open http://127.0.0.1:8000. With no keys Binder returns searchable excerpts.
+Set environment variables before launching. Copying .env.example alone does not load them.
+
+Use **Search in** to restrict retrieval to a document. Word and Excel citations
+show a numbered reading copy plus the original section or cell range.
+Citations are checked before display. If a response has an unknown evidence ID,
+is missing required citations or claims a conflict with fewer than two cited files,
+Binder shows excerpts. Valid references do not guarantee factual accuracy.
+
+## Reproduce the checks
+
+- `python scripts/eval_retrieval.py --bm25-only` saves offline results in
+  data/bm25_eval.json without overriding the chosen cloud mode.
+- `python scripts/eval_evidence.py` checks exact rows, sections and figure choices.
+  The document or page is supplied in these development cases.
+- `python scripts/eval_retrieval.py` calls Azure, incurs usage and refreshes both
+  embeddings and the three-mode evaluation. An embedding outage aborts the comparison.
+- `python scripts/eval_evidence.py --answers` makes 43 model requests and creates
+  answer_review.jsonl for manual scoring. Use only with an approved configured service.
+  Archive previous results first. The script refuses to overwrite them.
+- Read the implementation guide and code appendix under docs/. Treat the original
+  retrieval question tables as baseline records. The latest offline run is separate.
+
 ## How it works
 
 1. `scripts/build_index.py` reads the documents in `source_docs/` and writes
@@ -69,5 +107,13 @@ user. Don't store anything private in questions.
 
 ## Changing the documents
 
+Work in a separate copy. Keep the original files and index together for rollback.
+For changed PDFs review the source hashes, figure IDs and descriptive labels in
+`data/figure_labels.json` before rebuilding. A null label hides decorative images.
+Update `source_docs/source_manifest.json` with the approved PDF source information.
 Put the files in `source_docs/`, update `AUTHORITY` in `scripts/build_index.py`
-and `DOCS` at the top of the script in `public/index.html`, then rebuild the index.
+and `DOCS` at the top of the script in `public/index.html`, then rebuild the index with `python scripts/build_index.py`.
+Update document descriptions in binder/llm.py as needed. Refresh embeddings after
+passage changes, repeat the checks, then restart the app. Deployment assets in public/
+can be served directly even when a chat access code is configured. Keep the project
+private unless you have permission to distribute the material.

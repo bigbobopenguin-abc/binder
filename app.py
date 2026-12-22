@@ -23,6 +23,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from binder import llm, store
+from binder.evidence import check_answer, search_turn, select_figures
 from binder.retrieval import active_mode, evaluated_mode, get_index
 
 ROOT = Path(__file__).resolve().parent
@@ -49,6 +50,7 @@ MAX_PHOTOS = 3
 
 class Ask(BaseModel):
     question: str = Field(min_length=2, max_length=500)
+    source: str | None = Field(default=None, max_length=200)
     history: list[Turn] = Field(default_factory=list, max_length=12)
     role: Literal[ROLES] | None = None
     name: str | None = Field(default=None, max_length=40)
@@ -63,24 +65,33 @@ def check_code(code: str | None) -> None:
 
 
 def public_passage(p: dict, n: int) -> dict:
+    page = p["page"] or p.get("reference_page")
+    where = p["where"] if p["page"] or not page else f"reference p. {page}, {p['where']}"
     return {
-        "id": f"E{n}", "file": p["file"], "where": p["where"], "page": p["page"],
+        "reference_page": p.get("reference_page"),
+        "id": f"E{n}", "file": p["file"], "where": where, "page": page,
         "authority": p["authority"], "url": p["url"], "text": p["text"],
         "pid": p["id"],
         "boxes": p.get("boxes", []),
         "found_by": p.get("found_by", {}),
-        "page_image": f"/pages/{Path(p['file']).stem}-p{p['page']}.jpg" if p["page"] else None,
+        "page_image": f"/pages/{Path(p['file']).stem}-p{page}.jpg" if page else None,
     }
 
 
-def extractive(passages: list[dict]) -> str:
+def extractive(passages: list[dict], ids: list[int] | None = None) -> str:
     """Answer used when no model is configured: the best passages, quoted."""
     if not passages:
         return "[NOT_FOUND] I couldn't find this in the documents."
-    out = ["The AI answer step is off, so here are the most relevant passages:\n"]
-    for i, p in enumerate(passages[:3], 1):
-        snippet = re.sub(r"\s+", " ", p["text"])[:280]
-        out.append(f"- {snippet}… [E{i}]")
+    out = ["Matching source excerpts · open a citation for the complete passage.\n"]
+    for i in ids or range(1, min(3, len(passages))+1):
+        p = passages[i-1]
+        excerpt = p["text"].split("\nSource URL:")[0]
+        if excerpt.startswith("Source: Prusa Knowledge Base"):
+            excerpt = excerpt.partition("\n")[2]
+        excerpt = re.sub(r"\s+", " ", excerpt)
+        snippet = excerpt[:280]
+        dots = "…" if len(excerpt) > 280 else ""
+        out.append(f"- {snippet}{dots} [E{i}]")
     return "\n".join(out)
 
 
@@ -253,6 +264,8 @@ def team_users() -> list[dict]:
 def ask(body: Ask, x_access_code: str | None = Header(default=None)):
     check_code(x_access_code)
     ix = get_index()
+    if body.source and not any(p["file"] == body.source for p in ix.passages):
+        raise HTTPException(status_code=422, detail="Unknown document")
     history = [t.model_dump() for t in body.history][-6:]
 
     # Follow-ups like "what about the satin one?" need the earlier question too.
@@ -267,50 +280,37 @@ def ask(body: Ask, x_access_code: str | None = Header(default=None)):
         except Exception as exc:
             print("photo description failed:", type(exc).__name__, exc)
     query = body.question if not seen or seen.startswith("not a printer photo") else f"{body.question} {seen}"
-    hits = ix.search(query, TOP_K, mode=mode)
-    if prev and len(body.question.split()) < 8:
-        got = {h["id"] for h in hits}
-        hits += [h for h in ix.search(f"{prev} {body.question}", TOP_K, mode=mode) if h["id"] not in got]
-        hits = hits[:TOP_K]
-
+    hits = search_turn(ix, query, prev, TOP_K, mode, body.source)
     evidence = [public_passage(p, n) for n, p in enumerate(hits, 1)]
     if hits:
         mode = hits[0]["mode"]   # what actually ran (hybrid falls back to bm25 if embeddings fail)
 
     def events():
         yield json.dumps({"type": "evidence", "evidence": evidence, "retrieval": mode, "seen": seen}) + "\n"
-        text = ""
-        try:
-            if llm.configured() and hits:
-                for chunk in llm.stream_answer(body.question, history, hits, body.role, body.images, body.name,
-                                               team_users()):
-                    text += chunk
-                    yield json.dumps({"type": "delta", "text": chunk}) + "\n"
-            else:
-                text = extractive(hits)
-                yield json.dumps({"type": "delta", "text": text}) + "\n"
-        except Exception as exc:  # API down, rate limit, bad key...
-            msg = ("The answer service is unavailable right now "
-                   f"({type(exc).__name__}). The matching passages are listed below.")
-            yield json.dumps({"type": "error", "message": msg}) + "\n"
-
-        # Check every citation against the passages that were actually retrieved.
-        cited = sorted({int(n) for n in re.findall(r"\[E(\d+)\]", text)})
-        valid = [n for n in cited if 1 <= n <= len(hits)]
-        figures, seen_pages = [], set()
-        for n in valid:
-            p = hits[n - 1]
-            key = (p["file"], p["page"])
-            if key in seen_pages:
-                continue
-            seen_pages.add(key)
-            for f in ix.figures_for(p):
-                figures.append({**f, "evidence": f"E{n}"})
+        text, invalid, warning = "", [], ""
+        valid = []
+        if llm.configured() and hits:
+            try:
+                # Keep an incomplete answer out of the chat and saved history.
+                text = "".join(llm.stream_answer(body.question, history, hits, body.role,
+                                                 body.images, body.name, team_users()))
+                valid, invalid, warning = check_answer(text, hits)
+            except Exception as exc:
+                print("answer service failed:", type(exc).__name__)
+                warning = "The answer service was unavailable."
+        if warning or not text:
+            if warning:
+                yield json.dumps({"type": "error", "message": warning + " Showing source excerpts instead."}) + "\n"
+            valid = valid[:3] or [n for n, hit in enumerate(hits[:3], 1)
+                                  if hit["mode"] != "bm25" or hit["score"] >= hits[0]["score"] * .30]
+            text = extractive(hits, valid)
+        yield json.dumps({"type": "delta", "text": text}) + "\n"
+        figures = select_figures(ix, hits, valid, query, text, MAX_FIGURES)
         yield json.dumps({
             "type": "done",
             "notes": safety_notes(body.question, text, [hits[n - 1] for n in valid] or hits[:3]),
             "cited": [f"E{n}" for n in valid],
-            "invalid": [f"E{n}" for n in cited if n not in valid],
+            "invalid": invalid,
             "figures": figures[:MAX_FIGURES],
         }) + "\n"
 

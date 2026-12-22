@@ -13748,7 +13748,16 @@
    "where": "sheet “Maintenance”, cells A2:E2",
    "text": "Component: Print sheet cleaning\nSource-based summary: Clean the sheet when cold. Choose the cleaning agent for the sheet type.\nSource filename: MK4_Handbook_1.02.pdf\nPDF page: 57\nSource URL: https://bpb-us-e1.wpmucdn.com/sites.psu.edu/dist/4/99784/files/2024/01/prusa3d_manual_mk4_en_1_02.pdf#page=57",
    "url": null,
-   "authority": "team-made extract of the handbook"
+   "authority": "team-made extract of the handbook",
+   "reference_page": 1,
+   "boxes": [
+    [
+     0.07394957983193277,
+     0.11401425178147269,
+     0.9260504201680673,
+     0.2755344418052256
+    ]
+   ]
   },
   {
    "id": "MK4_Maintenance_Extract-Maintenance-r3",
@@ -13757,7 +13766,16 @@
    "where": "sheet “Maintenance”, cells A3:E3",
    "text": "Component: Textured sheet\nSource-based summary: Use 90% or higher isopropyl alcohol; do not use acetone.\nSource filename: MK4_Handbook_1.02.pdf\nPDF page: 58\nSource URL: https://bpb-us-e1.wpmucdn.com/sites.psu.edu/dist/4/99784/files/2024/01/prusa3d_manual_mk4_en_1_02.pdf#page=58",
    "url": null,
-   "authority": "team-made extract of the handbook"
+   "authority": "team-made extract of the handbook",
+   "reference_page": 1,
+   "boxes": [
+    [
+     0.07394957983193277,
+     0.29097387173396677,
+     0.9260504201680673,
+     0.4524940617577197
+    ]
+   ]
   },
   {
    "id": "MK4_Maintenance_Extract-Maintenance-r4",
@@ -13766,7 +13784,16 @@
    "where": "sheet “Maintenance”, cells A4:E4",
    "text": "Component: Satin sheet\nSource-based summary: Use 90% or higher isopropyl alcohol; never use acetone or sharp metal tools.\nSource filename: MK4_Handbook_1.02.pdf\nPDF page: 60\nSource URL: https://bpb-us-e1.wpmucdn.com/sites.psu.edu/dist/4/99784/files/2024/01/prusa3d_manual_mk4_en_1_02.pdf#page=60",
    "url": null,
-   "authority": "team-made extract of the handbook"
+   "authority": "team-made extract of the handbook",
+   "reference_page": 1,
+   "boxes": [
+    [
+     0.07394957983193277,
+     0.4679334916864608,
+     0.9260504201680673,
+     0.6472684085510689
+    ]
+   ]
   },
   {
    "id": "MK4_Maintenance_Extract-Maintenance-r5",
@@ -13775,7 +13802,16 @@
    "where": "sheet “Maintenance”, cells A5:E5",
    "text": "Component: Bearings\nSource-based summary: Clean smooth rods and apply a small amount of the supplied lubricant every couple hundred hours.\nSource filename: MK4_Handbook_1.02.pdf\nPDF page: 60\nSource URL: https://bpb-us-e1.wpmucdn.com/sites.psu.edu/dist/4/99784/files/2024/01/prusa3d_manual_mk4_en_1_02.pdf#page=60",
    "url": null,
-   "authority": "team-made extract of the handbook"
+   "authority": "team-made extract of the handbook",
+   "reference_page": 1,
+   "boxes": [
+    [
+     0.07394957983193277,
+     0.66270783847981,
+     0.9260504201680673,
+     0.8420427553444181
+    ]
+   ]
   },
   {
    "id": "MK4_Maintenance_Extract-Maintenance-r6",
@@ -13784,7 +13820,16 @@
    "where": "sheet “Maintenance”, cells A6:E6",
    "text": "Component: Fans\nSource-based summary: Check and clean both fans every few hundred printing hours. Do not bypass RPM checks or blow compressed air onto a running fan.\nSource filename: MK4_Handbook_1.02.pdf\nPDF page: 61\nSource URL: https://bpb-us-e1.wpmucdn.com/sites.psu.edu/dist/4/99784/files/2024/01/prusa3d_manual_mk4_en_1_02.pdf#page=61",
    "url": null,
-   "authority": "team-made extract of the handbook"
+   "authority": "team-made extract of the handbook",
+   "reference_page": 2,
+   "boxes": [
+    [
+     0.07394957983193277,
+     0.11401425178147269,
+     0.9260504201680673,
+     0.29334916864608074
+    ]
+   ]
   },
   {
    "id": "MK4_Maintenance_Extract-Maintenance-r7",
@@ -13793,7 +13838,16 @@
    "where": "sheet “Maintenance”, cells A7:E7",
    "text": "Component: Feeding gear\nSource-based summary: Do not lubricate the extruder feeding gear. Remove accumulated filament debris.\nSource filename: MK4_Handbook_1.02.pdf\nPDF page: 61\nSource URL: https://bpb-us-e1.wpmucdn.com/sites.psu.edu/dist/4/99784/files/2024/01/prusa3d_manual_mk4_en_1_02.pdf#page=61",
    "url": null,
-   "authority": "team-made extract of the handbook"
+   "authority": "team-made extract of the handbook",
+   "reference_page": 2,
+   "boxes": [
+    [
+     0.07394957983193277,
+     0.3087885985748218,
+     0.9260504201680673,
+     0.48812351543942994
+    ]
+   ]
   },
   {
    "id": "MK4_Maintenance_Extract-Maintenance-r8",
@@ -13802,7 +13856,16 @@
    "where": "sheet “Maintenance”, cells A8:E8",
    "text": "Component: Electronics\nSource-based summary: The handbook recommends checking electrical connectors every 600–800 printing hours; qualified personnel must follow the electrical safety instructions on page 9.\nSource filename: MK4_Handbook_1.02.pdf\nPDF page: 61\nSource URL: https://bpb-us-e1.wpmucdn.com/sites.psu.edu/dist/4/99784/files/2024/01/prusa3d_manual_mk4_en_1_02.pdf#page=61",
    "url": null,
-   "authority": "team-made extract of the handbook"
+   "authority": "team-made extract of the handbook",
+   "reference_page": 2,
+   "boxes": [
+    [
+     0.07394957983193277,
+     0.503562945368171,
+     0.9260504201680673,
+     0.6828978622327792
+    ]
+   ]
   },
   {
    "id": "MK4_Maintenance_Extract-Provenance-r2",
@@ -13811,7 +13874,16 @@
    "where": "sheet “Provenance”, cells A2:B2",
    "text": "Status: Source\nTeam-prepared derived data; not service history or manufacturer-issued XLSX.: Prusa Research handbook 1.02, 30 May 2023",
    "url": null,
-   "authority": "team-made extract of the handbook"
+   "authority": "team-made extract of the handbook",
+   "reference_page": 3,
+   "boxes": [
+    [
+     0.07394957983193277,
+     0.11401425178147269,
+     0.9260504201680673,
+     0.2042755344418052
+    ]
+   ]
   },
   {
    "id": "MK4_Maintenance_Extract-Provenance-r3",
@@ -13820,7 +13892,16 @@
    "where": "sheet “Provenance”, cells A3:B3",
    "text": "Status: Purpose\nTeam-prepared derived data; not service history or manufacturer-issued XLSX.: Mixed-format ingestion and traceable structured facts.",
    "url": null,
-   "authority": "team-made extract of the handbook"
+   "authority": "team-made extract of the handbook",
+   "reference_page": 3,
+   "boxes": [
+    [
+     0.07394957983193277,
+     0.21971496437054633,
+     0.9260504201680673,
+     0.30997624703087884
+    ]
+   ]
   },
   {
    "id": "MK4_Maintenance_Extract-Provenance-r4",
@@ -13829,7 +13910,16 @@
    "where": "sheet “Provenance”, cells A4:B4",
    "text": "Status: Page count\nTeam-prepared derived data; not service history or manufacturer-issued XLSX.: Not counted toward the 72 original PDF pages.",
    "url": null,
-   "authority": "team-made extract of the handbook"
+   "authority": "team-made extract of the handbook",
+   "reference_page": 3,
+   "boxes": [
+    [
+     0.07394957983193277,
+     0.3254156769596199,
+     0.9260504201680673,
+     0.4156769596199525
+    ]
+   ]
   },
   {
    "id": "MK4_Quick_Guide_Derived-s0",
@@ -13838,7 +13928,16 @@
    "where": "section “MK4 document enquiry: source-based quick guide”",
    "text": "MK4 document enquiry: source-based quick guide\nDERIVED EDUCATIONAL EXTRACT — not an approved operating procedure. Based on Prusa Research handbook 1.02. Refer to the original manual and local approved procedures before equipment work.",
    "url": null,
-   "authority": "team-made extract of the handbook"
+   "authority": "team-made extract of the handbook",
+   "reference_page": 1,
+   "boxes": [
+    [
+     0.07394957983193277,
+     0.11401425178147269,
+     0.9260504201680673,
+     0.22209026128266032
+    ]
+   ]
   },
   {
    "id": "MK4_Quick_Guide_Derived-s1",
@@ -13847,7 +13946,16 @@
    "where": "section “Print sheet cleaning”",
    "text": "Print sheet cleaning\nClean the sheet when cold. Choose the cleaning agent for the sheet type.\nSource: MK4_Handbook_1.02.pdf, PDF page 57.",
    "url": null,
-   "authority": "team-made extract of the handbook"
+   "authority": "team-made extract of the handbook",
+   "reference_page": 1,
+   "boxes": [
+    [
+     0.07394957983193277,
+     0.2375296912114014,
+     0.9260504201680673,
+     0.32779097387173395
+    ]
+   ]
   },
   {
    "id": "MK4_Quick_Guide_Derived-s2",
@@ -13856,7 +13964,16 @@
    "where": "section “Textured sheet”",
    "text": "Textured sheet\nUse 90% or higher isopropyl alcohol; do not use acetone.\nSource: MK4_Handbook_1.02.pdf, PDF page 58.",
    "url": null,
-   "authority": "team-made extract of the handbook"
+   "authority": "team-made extract of the handbook",
+   "reference_page": 1,
+   "boxes": [
+    [
+     0.07394957983193277,
+     0.34323040380047504,
+     0.9260504201680673,
+     0.4334916864608076
+    ]
+   ]
   },
   {
    "id": "MK4_Quick_Guide_Derived-s3",
@@ -13865,7 +13982,16 @@
    "where": "section “Satin sheet”",
    "text": "Satin sheet\nUse 90% or higher isopropyl alcohol; never use acetone or sharp metal tools.\nSource: MK4_Handbook_1.02.pdf, PDF page 60.",
    "url": null,
-   "authority": "team-made extract of the handbook"
+   "authority": "team-made extract of the handbook",
+   "reference_page": 1,
+   "boxes": [
+    [
+     0.07394957983193277,
+     0.4489311163895487,
+     0.9260504201680673,
+     0.5391923990498813
+    ]
+   ]
   },
   {
    "id": "MK4_Quick_Guide_Derived-s4",
@@ -13874,7 +14000,16 @@
    "where": "section “Conflicting documents”",
    "text": "Conflicting documents\nThe university SOP refers to SD cards on PDF page 2. The manufacturer handbook describes USB on PDF pages 15 and 25. Treat this as a conflict to review, not evidence that the MK4 supports SD cards. University-specific emergency contacts and rules must not be presented as Singapore site procedures.",
    "url": null,
-   "authority": "team-made extract of the handbook"
+   "authority": "team-made extract of the handbook",
+   "reference_page": 1,
+   "boxes": [
+    [
+     0.07394957983193277,
+     0.5546318289786223,
+     0.9260504201680673,
+     0.6805225653206651
+    ]
+   ]
   },
   {
    "id": "PrusaMK4_SOP-p1-0",

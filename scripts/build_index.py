@@ -12,6 +12,7 @@ documents do not.
 from __future__ import annotations
 
 import collections
+import hashlib
 import json
 import re
 import sys
@@ -20,6 +21,8 @@ from pathlib import Path
 import docx  # python-docx
 import openpyxl
 import pymupdf
+
+from reference_pages import render
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "source_docs"
@@ -105,7 +108,7 @@ def manifest_urls() -> dict[str, str]:
     path = SRC / "source_manifest.json"
     if not path.exists():
         return {}
-    return {d["filename"]: d["url"] for d in json.loads(path.read_text())}
+    return {d["filename"]: d["url"] for d in json.loads(path.read_text(encoding="utf-8"))}
 
 
 def page_heading(page: pymupdf.Page) -> str:
@@ -122,9 +125,13 @@ def load_pdf(path: Path, url: str | None):
 
     # Pictures that appear on many pages are logos or decorations.
     seen = collections.Counter()
+    page_images = []
     for page in doc:
-        for xref in {i["xref"] for i in page.get_image_info(xrefs=True)}:
-            seen[xref] += 1
+        # Hash the embedded bytes once instead of repeatedly decoding full pixmaps.
+        images = [(hashlib.sha256(block["image"]).digest(), block["bbox"])
+                  for block in page.get_text("dict")["blocks"] if block["type"] == 1]
+        page_images.append(images)
+        seen.update({digest for digest, _ in images})
 
     for page in doc:
         n = page.number + 1
@@ -144,13 +151,13 @@ def load_pdf(path: Path, url: str | None):
             })
 
         kept = 0
-        for info in page.get_image_info(xrefs=True):
-            box = pymupdf.Rect(info["bbox"]) & page.rect
+        for digest, bounds in page_images[page.number]:
+            box = pymupdf.Rect(bounds) & page.rect
             if kept >= MAX_FIGS_PER_PAGE or box.is_empty:
                 continue
             if box.width < MIN_FIG_PT or box.height < MIN_FIG_PT:
                 continue
-            if seen[info["xref"]] > MAX_FIG_PAGES:
+            if seen[digest] > MAX_FIG_PAGES:
                 continue
             kept += 1
             fid = f"{path.stem}-p{n}-f{kept}"
@@ -166,6 +173,7 @@ def load_pdf(path: Path, url: str | None):
                 "w": pix.width,
                 "h": pix.height,
             })
+    doc.close()
     return passages, figures
 
 
@@ -233,13 +241,18 @@ def load_xlsx(path: Path):
 
 
 def main() -> int:
+    labels_path = ROOT / "data" / "figure_labels.json"
+    labels = json.loads(labels_path.read_text(encoding="utf-8"))
+    for name, digest in labels["sources"].items():
+        if hashlib.sha256((SRC / name).read_bytes()).hexdigest() != digest:
+            sys.exit(f"Review figure labels and source manifest before replacing {name}.")
     for folder in (OUT_FIG, OUT_PAGES):
         folder.mkdir(parents=True, exist_ok=True)
         for old in folder.glob("*.jpg"):
             old.unlink()
     urls = manifest_urls()
     passages, figures = [], []
-    for path in sorted(SRC.iterdir()):
+    for path in sorted(SRC.iterdir(), key=lambda p: p.name):
         ext = path.suffix.lower()
         if ext == ".pdf":
             p, f = load_pdf(path, urls.get(path.name))
@@ -256,9 +269,11 @@ def main() -> int:
     for p in passages:
         p["authority"] = AUTHORITY.get(p["file"], "other document")
 
+    for name in sorted({p["file"] for p in passages if not p["page"]}):
+        render([p for p in passages if p["file"] == name], OUT_PAGES)
     OUT_INDEX.parent.mkdir(parents=True, exist_ok=True)
     OUT_INDEX.write_text(json.dumps(
-        {"passages": passages, "figures": figures}, ensure_ascii=False, indent=1))
+        {"passages": passages, "figures": figures}, ensure_ascii=False, indent=1), encoding="utf-8")
     size = sum(f.stat().st_size for f in OUT_FIG.glob("*.jpg")) / 1e6
     print(f"{len(passages)} passages, {len(figures)} figures ({size:.1f} MB) -> {OUT_INDEX.relative_to(ROOT)}")
     return 0
