@@ -298,3 +298,20 @@ def test_photo_message_format():
     assert parts[1] == {"type": "image_url", "image_url": {"url": TINY_JPEG, "detail": "high"}}
     claude = llm._to_anthropic_content(parts)
     assert claude[1]["type"] == "image" and claude[1]["source"]["media_type"] == "image/jpeg"
+
+
+def test_short_follow_up_question_works(monkeypatch):
+    """Regression: a short follow-up (which triggers a second search) used to crash."""
+    from fastapi.testclient import TestClient
+    import json as _json
+    import app as binder_app
+    monkeypatch.setattr(binder_app.llm, "configured", lambda: True)
+    monkeypatch.setattr(binder_app.llm, "stream_answer",
+                        lambda q, h, p, role=None, images=None: iter(["I'm Binder [E1]."]))
+    history = [{"role": "user", "content": "The extruder isn't heating, what should I check?"},
+               {"role": "assistant", "content": "Check the heater connections."}]
+    r = TestClient(binder_app.app).post("/api/ask", json={"question": "who am i", "history": history})
+    assert r.status_code == 200
+    events = [_json.loads(l) for l in r.text.splitlines() if l.strip()]
+    assert next(e for e in events if e["type"] == "evidence")["seen"] == ""
+    assert any(e["type"] == "done" for e in events)

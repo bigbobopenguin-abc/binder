@@ -256,8 +256,8 @@ def ask(body: Ask, x_access_code: str | None = Header(default=None)):
     query = body.question if not seen or seen.startswith("not a printer photo") else f"{body.question} {seen}"
     hits = ix.search(query, TOP_K, mode=mode)
     if prev and len(body.question.split()) < 8:
-        seen = {h["id"] for h in hits}
-        hits += [h for h in ix.search(f"{prev} {body.question}", TOP_K, mode=mode) if h["id"] not in seen]
+        got = {h["id"] for h in hits}
+        hits += [h for h in ix.search(f"{prev} {body.question}", TOP_K, mode=mode) if h["id"] not in got]
         hits = hits[:TOP_K]
 
     evidence = [public_passage(p, n) for n, p in enumerate(hits, 1)]
