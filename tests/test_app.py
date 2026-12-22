@@ -65,3 +65,62 @@ def test_prompt_contains_evidence_and_question():
     hits = get_index().search("load filament", 2)
     msgs = binder_app.llm.build_messages("How?", [], hits)
     assert "[E1]" in msgs[-1]["content"] and "QUESTION: How?" in msgs[-1]["content"]
+
+
+# ---------- search modes (with a fake embedding model, no API calls) ----------
+
+def _fake_embed(texts):
+    import hashlib
+    out = []
+    for t in texts:
+        v = [0.0] * 64
+        for w in t.lower().split():
+            v[int(hashlib.md5(w.encode()).hexdigest(), 16) % 64] += 1.0
+        out.append(v)
+    return out
+
+
+def test_semantic_and_hybrid_modes(monkeypatch):
+    from binder import llm, retrieval
+    monkeypatch.setattr(llm, "embeddings_configured", lambda: True)
+    monkeypatch.setattr(llm, "embed", _fake_embed)
+    monkeypatch.setattr(retrieval, "EMBED_PATH", retrieval.DATA / "missing.json")
+    ix = retrieval.Index(retrieval.json.loads(retrieval.INDEX_PATH.read_text()))
+    for mode in retrieval.MODES:
+        hits = ix.search("How do I load filament?", 5, mode=mode)
+        assert len(hits) == 5, mode
+    assert ix.vectors is not None and len(ix.vectors) == len(ix.passages)
+
+
+def test_semantic_falls_back_to_bm25_when_embedding_fails(monkeypatch):
+    from binder import llm, retrieval
+    monkeypatch.setattr(llm, "embeddings_configured", lambda: True)
+    def boom(texts):
+        raise RuntimeError("service down")
+    monkeypatch.setattr(llm, "embed", boom)
+    monkeypatch.setattr(retrieval, "EMBED_PATH", retrieval.DATA / "missing.json")
+    ix = retrieval.Index(retrieval.json.loads(retrieval.INDEX_PATH.read_text()))
+    assert [h["id"] for h in ix.search("load filament", 5, mode="hybrid")] == \
+           [h["id"] for h in ix.search("load filament", 5, mode="bm25")]
+
+
+def test_mode_is_bm25_without_embeddings(monkeypatch):
+    from binder import llm, retrieval
+    monkeypatch.setattr(llm, "embeddings_configured", lambda: False)
+    monkeypatch.setenv("BINDER_RETRIEVAL", "hybrid")
+    assert retrieval.active_mode() == "bm25"
+
+
+def test_foundry_endpoint_formats(monkeypatch):
+    from binder import llm
+    for given in ["https://res.openai.azure.com", "https://res.openai.azure.com/openai/v1/",
+                  "https://res.openai.azure.com/openai/deployments/x/chat/completions?api-version=1"]:
+        monkeypatch.setattr(llm, "AZURE_ENDPOINT", given)
+        assert llm._azure_base_url() == "https://res.openai.azure.com/openai/v1/"
+    monkeypatch.setattr(llm, "AZURE_ENDPOINT", "res")
+    assert llm._azure_base_url() == "https://res.openai.azure.com/openai/v1/"
+
+
+def test_prompt_says_binder_for_technicians():
+    from binder import llm
+    assert "You are Binder" in llm.SYSTEM_PROMPT and "technicians" in llm.SYSTEM_PROMPT

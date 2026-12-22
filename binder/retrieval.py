@@ -1,7 +1,13 @@
-"""Keyword search (BM25) over the passages in data/index.json.
+"""Search over the passages in data/index.json, in three modes:
 
-Pure Python with no extra packages, so the Vercel function stays small and
-starts fast. The index is loaded once per server instance.
+  bm25      keyword search (pure Python, no API calls)
+  semantic  meaning-based search with embeddings from the Foundry resource
+  hybrid    both lists combined with reciprocal rank fusion (RRF)
+
+Which mode Binder uses is chosen by scripts/eval_retrieval.py: it runs the
+test questions through all three and writes the winner to
+data/retrieval_eval.json. BINDER_RETRIEVAL overrides it. If embeddings are
+not available, Binder falls back to bm25.
 """
 from __future__ import annotations
 
@@ -12,7 +18,12 @@ from collections import Counter
 from functools import lru_cache
 from pathlib import Path
 
-INDEX_PATH = Path(__file__).resolve().parent.parent / "data" / "index.json"
+DATA = Path(__file__).resolve().parent.parent / "data"
+INDEX_PATH = DATA / "index.json"
+EMBED_PATH = DATA / "embeddings.json"      # written by scripts/eval_retrieval.py
+EVAL_PATH = DATA / "retrieval_eval.json"   # the evaluation result and chosen mode
+MODES = ("bm25", "semantic", "hybrid")
+RRF_K = 60   # standard constant for reciprocal rank fusion
 
 STOP = set("""a an and are as at be by can do does for from how i if in into is it
 its me my of on or should so than that the their then there these this to was
@@ -80,6 +91,7 @@ class Index:
         df = Counter(t for d in self.docs for t in d)
         n = len(self.docs)
         self.idf = {t: math.log(1 + (n - f + 0.5) / (f + 0.5)) for t, f in df.items()}
+        self.vectors: list[list[float]] | None = None
         self.figs_by_page: dict[tuple[str, int], list[dict]] = {}
         for f in self.figures:
             self.figs_by_page.setdefault((f["file"], f["page"]), []).append(f)
@@ -93,22 +105,95 @@ class Index:
                     tf + self.k1 * (1 - self.b + self.b * length / self.avg))
         return s
 
-    def search(self, question: str, k: int = 6) -> list[dict]:
+    # ---- keyword ----
+    def bm25_ranking(self, question: str) -> list[tuple[float, int]]:
         q = query_tokens(question)
         if not q:
             return []
         scored = sorted(((self.score(q, i), i) for i in range(len(self.docs))), reverse=True)
-        hits = []
-        for s, i in scored[:k]:
-            if s <= 0:
-                break
-            hits.append({**self.passages[i], "score": round(s, 3)})
-        return hits
+        return [(s, i) for s, i in scored if s > 0]
+
+    # ---- meaning-based ----
+    def load_vectors(self) -> bool:
+        """Passage vectors: from data/embeddings.json, or made once per instance."""
+        if self.vectors is not None:
+            return True
+        from binder import llm
+        if EMBED_PATH.exists():
+            data = json.loads(EMBED_PATH.read_text())
+            if data.get("model") == llm.AZURE_EMBED_DEPLOYMENT and len(data["vectors"]) == len(self.passages):
+                self.vectors = [_unit(v) for v in data["vectors"]]
+                return True
+        if not llm.embeddings_configured():
+            return False
+        self.vectors = [_unit(v) for v in llm.embed([embed_text(p) for p in self.passages])]
+        return True
+
+    def semantic_ranking(self, question: str) -> list[tuple[float, int]]:
+        from binder import llm
+        try:
+            if not self.load_vectors() or not llm.embeddings_configured():
+                return []
+            qv = _unit(llm.embed([question])[0])
+        except Exception as exc:  # embedding service down: keyword search still answers
+            print(f"semantic search unavailable: {type(exc).__name__}: {exc}")
+            return []
+        scored = [(sum(a * b for a, b in zip(qv, v)), i) for i, v in enumerate(self.vectors)]
+        return sorted(scored, reverse=True)
+
+    # ---- both ----
+    def ranking(self, question: str, mode: str) -> list[tuple[float, int]]:
+        if mode == "bm25":
+            return self.bm25_ranking(question)
+        sem = self.semantic_ranking(question)
+        if not sem:                       # no embeddings: keyword search still works
+            return self.bm25_ranking(question)
+        if mode == "semantic":
+            return sem
+        fused: dict[int, float] = {}
+        for ranked in (self.bm25_ranking(question), sem):
+            for r, (_, i) in enumerate(ranked[:50]):
+                fused[i] = fused.get(i, 0.0) + 1 / (RRF_K + r + 1)
+        return sorted(((s, i) for i, s in fused.items()), reverse=True)
+
+    def search(self, question: str, k: int = 6, mode: str | None = None) -> list[dict]:
+        mode = mode or active_mode()
+        return [{**self.passages[i], "score": round(s, 4)}
+                for s, i in self.ranking(question, mode)[:k]]
 
     def figures_for(self, passage: dict) -> list[dict]:
         if passage.get("page") is None:
             return []
         return self.figs_by_page.get((passage["file"], passage["page"]), [])
+
+
+def _unit(v: list[float]) -> list[float]:
+    n = math.sqrt(sum(x * x for x in v)) or 1.0
+    return [x / n for x in v]
+
+
+def embed_text(p: dict) -> str:
+    """What gets embedded for a passage: where it is from, then its text."""
+    return f"{p['file']} {p['where']}\n{p['text']}"[:6000]
+
+
+def evaluated_mode() -> str | None:
+    try:
+        return json.loads(EVAL_PATH.read_text()).get("chosen")
+    except (OSError, ValueError):
+        return None
+
+
+def active_mode() -> str:
+    """The mode Binder answers with: env override, else the evaluation's winner."""
+    import os
+    from binder import llm
+    mode = os.environ.get("BINDER_RETRIEVAL") or evaluated_mode() or "hybrid"
+    if mode not in MODES:
+        mode = "hybrid"
+    if mode != "bm25" and not llm.embeddings_configured():
+        return "bm25"
+    return mode
 
 
 @lru_cache(maxsize=1)

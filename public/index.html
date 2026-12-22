@@ -136,6 +136,49 @@ body.panel-open .dock{right:var(--panel-w)}
 #codeDlg input{font:inherit;padding:10px 12px;border:1px solid #CFD1CE;border-radius:10px}
 #codeDlg button{padding:10px;border:0;border-radius:10px;background:var(--ink);color:#fff}
 
+
+/* ---------- session sidebar ---------- */
+:root{--side-w:256px}
+.side{position:fixed;top:0;left:0;bottom:0;width:var(--side-w);background:var(--ink);color:#E9EAE7;display:flex;flex-direction:column;z-index:25;transition:transform .28s ease}
+.side-top{padding:18px 14px 12px}
+.side-brand{display:flex;align-items:center;gap:10px;font:700 24px var(--display);letter-spacing:.04em;text-transform:uppercase;color:#fff;margin:0 0 14px}
+.side-brand .avatar{width:30px;height:30px}
+.newq{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:10px;background:var(--yellow);color:var(--ink);font:700 16px var(--display);letter-spacing:.04em;text-transform:uppercase;padding:11px 12px;box-shadow:inset 0 -3px 0 var(--yellow-dark)}
+.newq:hover{filter:brightness(1.04)}
+.side-list{flex:1;overflow:auto;padding:4px 10px 12px}
+.side-h{font:700 12px var(--display);letter-spacing:.14em;color:#9DA3A0;margin:14px 6px 6px;text-transform:uppercase}
+.side-empty{color:#9DA3A0;font-size:14.5px;margin:4px 6px}
+.conv{margin:0 0 10px}
+.conv-title{display:block;width:100%;text-align:left;border:0;background:none;color:#fff;font:600 15px/1.3 var(--font);padding:7px 8px;border-radius:8px}
+.conv.cur .conv-title{background:#2E3236}
+.conv-title:hover{background:#2A2E31}
+.conv ol{list-style:none;margin:2px 0 0;padding:0 0 0 10px;border-left:2px solid #34393D;margin-left:12px}
+.qlink{display:block;width:100%;text-align:left;border:0;background:none;color:#C7CBC8;font:400 14px/1.35 var(--font);padding:5px 8px;border-radius:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qlink:hover,.qlink.on{background:#2A2E31;color:#fff}
+.side-foot{border-top:1px solid #34393D;padding:12px 16px 14px;font-size:13px;color:#9DA3A0;line-height:1.45}
+.side-foot b{color:#E9EAE7;font-weight:600}
+.menu-btn{display:none;position:fixed;top:12px;left:12px;z-index:26;width:42px;height:42px;border:0;border-radius:10px;background:var(--ink);color:#fff;font-size:20px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.side-scrim{display:none}
+@media (min-width:1101px){
+  body{padding-left:var(--side-w)}
+  .dock{left:var(--side-w)}
+  /* With the source panel open on a mid-size screen, give the chat room. */
+}
+@media (min-width:1101px) and (max-width:1399px){
+  body.panel-open{padding-left:0}
+  body.panel-open .dock{left:0}
+  body.panel-open .side{transform:translateX(-100%)}
+  body.panel-open .menu-btn{display:block}
+  body.panel-open.side-open .side{transform:none;box-shadow:10px 0 30px rgba(0,0,0,.25)}
+}
+@media (max-width:1100px){
+  .menu-btn{display:block}
+  .side{transform:translateX(-100%)}
+  body.side-open .side{transform:none;box-shadow:10px 0 30px rgba(0,0,0,.3)}
+  body.side-open .menu-btn{display:none}
+  body.side-open .side-scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:24}
+  header{padding-top:62px}
+}
 @media (max-width:900px){
   /* Small screens: the panel slides up from the bottom instead. */
   body.panel-open{padding-right:0}
@@ -159,6 +202,16 @@ body.panel-open .dock{right:var(--panel-w)}
 </style>
 </head>
 <body>
+<aside class="side" id="side" aria-label="Questions in this session">
+  <div class="side-top">
+    <div class="side-brand"><span class="avatar" aria-hidden="true"></span>Binder</div>
+    <button class="newq" id="newq" type="button"><span aria-hidden="true">＋</span> New question</button>
+  </div>
+  <nav class="side-list" id="sideList"></nav>
+  <div class="side-foot" id="sideFoot"></div>
+</aside>
+<button class="menu-btn" id="menuBtn" type="button" aria-label="Show questions in this session" aria-controls="side">☰</button>
+<div class="side-scrim" id="sideScrim"></div>
 <header>
   <div class="head">
     <div>
@@ -360,7 +413,7 @@ function closePanel(){
   document.querySelectorAll(".cite.on").forEach(c=>c.classList.remove("on"));
 }
 $("#vClose").onclick = closePanel;
-document.addEventListener("keydown", ev=>{ if (ev.key==="Escape" && $("#viewer").classList.contains("open")) closePanel(); });
+document.addEventListener("keydown", ev=>{ if (ev.key!=="Escape") return; if (document.body.classList.contains("side-open")) document.body.classList.remove("side-open"); else if ($("#viewer").classList.contains("open")) closePanel(); });
 chat.addEventListener("click", ev=>{
   const chip = ev.target.closest(".chip"); if (chip){ ask(chip.dataset.q); return; }
   const c = ev.target.closest("[data-e]"); if (!c) return;
@@ -370,15 +423,60 @@ chat.addEventListener("click", ev=>{
   openEvidence(c.dataset.e, lastEvidence[msg.dataset.turn] || []);
 });
 
+
+/* ---------- session sidebar ---------- */
+// Each conversation keeps its questions, its chat and its history, so you can go back to it.
+const convs = [];
+let cur = newConvObj();
+function newConvObj(){ const c = {id:Date.now(), questions:[], html:"", history:[], evidence:{}}; convs.unshift(c); return c; }
+function saveCur(){ cur.html = chat.innerHTML; cur.history = history; cur.evidence = lastEvidence; }
+function renderSide(){
+  const list = $("#sideList");
+  const used = convs.filter(c=>c.questions.length);
+  if (!used.length){ list.innerHTML = `<div class="side-h">This session</div><p class="side-empty">Questions you ask will appear here.</p>`; return; }
+  list.innerHTML = `<div class="side-h">This session</div>` + used.map(c=>`<div class="conv${c===cur?" cur":""}">
+    <button class="conv-title" data-conv="${c.id}" title="${esc(c.questions[0].text)}">${esc(c.questions[0].text)}</button>
+    ${c.questions.length>1 ? `<ol>${c.questions.slice(1).map(x=>`<li><button class="qlink" data-conv="${c.id}" data-turn="${x.turn}" title="${esc(x.text)}">${esc(x.text)}</button></li>`).join("")}</ol>` : ""}
+  </div>`).join("");
+}
+function closeSide(){ document.body.classList.remove("side-open"); }
+function showConv(c, turn){
+  if (busy) return;
+  if (c !== cur){
+    saveCur(); cur = c;
+    chat.innerHTML = c.html; history = c.history; lastEvidence = c.evidence;
+    closePanel(); pullBinders([], []);
+  }
+  renderSide(); closeSide();
+  const target = turn ? chat.querySelector(`.msg.user[data-turn="${turn}"]`) : chat.querySelector(".msg.user");
+  (target || chat.firstElementChild)?.scrollIntoView({block:"start", behavior:"smooth"});
+}
+$("#newq").onclick = ()=>{
+  if (busy) return;
+  if (cur.questions.length){ saveCur(); cur = newConvObj(); }
+  chat.innerHTML = ""; history = []; lastEvidence = {};
+  closePanel(); pullBinders([], []); welcome(); setStatusLine();
+  renderSide(); closeSide(); window.scrollTo({top:0, behavior:"smooth"}); q.focus();
+};
+$("#sideList").addEventListener("click", ev=>{
+  const b = ev.target.closest("[data-conv]"); if (!b) return;
+  const c = convs.find(x=>String(x.id)===b.dataset.conv); if (c) showConv(c, b.dataset.turn);
+});
+$("#menuBtn").onclick = ()=>document.body.classList.toggle("side-open");
+$("#sideScrim").onclick = closeSide;
+renderSide();
+
 /* ---------- asking ---------- */
 async function ask(question){
   question = question.trim();
   if (!question || busy) return;
   if (status.needs_code && !code){ await askCode(); if(!code) return; }
   busy = true; send.disabled = true; q.value = ""; grow();
-  addMsg("user", esc(question));
+  const turn = String(Date.now());
+  addMsg("user", esc(question)).dataset.turn = turn;
   const m = addMsg("bot", `<span class="typing" aria-label="Binder is searching"><i></i><i></i><i></i></span>`);
-  const turn = String(Date.now()); m.dataset.turn = turn;
+  m.dataset.turn = turn;
+  const conv = cur; conv.questions.push({text:question, turn}); renderSide();
   const body = m.querySelector(".body");
   let evidence = [], text = "", error = "";
   try {
@@ -407,7 +505,7 @@ async function ask(question){
       }
     }
     history.push({role:"user", content:question}, {role:"assistant", content:text.replace(/\[E\d+\]/g,"").slice(0,3000)});
-    history = history.slice(-8);
+    history = history.slice(-8); conv.history = history;
   } catch (err){
     body.innerHTML = `<div class="banner error"><b>Couldn't reach Binder</b>Check your connection and try again.</div>`;
   } finally {
@@ -428,9 +526,17 @@ q.addEventListener("keydown", ev=>{ if(ev.key==="Enter" && !ev.shiftKey){ ev.pre
 $("#ask").addEventListener("submit", ev=>{ ev.preventDefault(); ask(q.value); });
 
 welcome();
+const MODE_NAMES = {bm25:"Keyword (BM25)", semantic:"Meaning-based", hybrid:"Hybrid (keyword + meaning)"};
+function setStatusLine(){
+  const el = $("#statusLine");
+  if (el && status.passages && !status.llm) el.textContent = "AI answers are off on this server, so Binder will show the matching passages instead.";
+}
 fetch("/api/status").then(r=>r.json()).then(s=>{
-  status = s;
-  if (!s.llm) $("#statusLine").textContent = "AI answers are off on this server, so Binder will show the matching passages instead.";
+  status = s; setStatusLine();
+  const picked = s.retrieval_evaluated === s.retrieval ? " · picked by evaluation" : "";
+  $("#sideFoot").innerHTML = `<div><b>Search:</b> ${esc(MODE_NAMES[s.retrieval]||s.retrieval)}${picked}</div>
+    <div><b>Answers:</b> ${s.llm ? esc(s.model) : "off (passages only)"}</div>
+    <div>${s.passages} passages · 4 documents</div>`;
 }).catch(()=>{});
 </script>
 </body>

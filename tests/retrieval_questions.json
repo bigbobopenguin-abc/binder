@@ -1,0 +1,435 @@
+{
+ "note": "Test questions for comparing BM25, semantic and hybrid search. A question counts as found if any expected file+page is in the top 5. Team: add your own questions here.",
+ "questions": [
+  {
+   "question": "How do I load filament?",
+   "expected": [
+    {
+     "file": "MK4_Handbook_1.02.pdf",
+     "pages": [
+      22,
+      23
+     ]
+    }
+   ],
+   "type": "direct"
+  },
+  {
+   "question": "How do I unload filament?",
+   "expected": [
+    {
+     "file": "MK4_Handbook_1.02.pdf",
+     "pages": [
+      24
+     ]
+    }
+   ],
+   "type": "direct"
+  },
+  {
+   "question": "How do I change the nozzle?",
+   "expected": [
+    {
+     "file": "MK4_Handbook_1.02.pdf",
+     "pages": [
+      12,
+      35
+     ]
+    }
+   ],
+   "type": "direct"
+  },
+  {
+   "question": "What nozzle diameter is installed by default?",
+   "expected": [
+    {
+     "file": "MK4_Handbook_1.02.pdf",
+     "pages": [
+      35
+     ]
+    }
+   ],
+   "type": "direct"
+  },
+  {
+   "question": "How do I clean the textured print sheet?",
+   "expected": [
+    {
+     "file": "MK4_Handbook_1.02.pdf",
+     "pages": [
+      10,
+      58,
+      59
+     ]
+    }
+   ],
+   "type": "direct"
+  },
+  {
+   "question": "Can I use acetone on the satin sheet?",
+   "expected": [
+    {
+     "file": "MK4_Handbook_1.02.pdf",
+     "pages": [
+      10,
+      58,
+      60
+     ]
+    }
+   ],
+   "type": "direct"
+  },
+  {
+   "question": "What voltage does the printer need?",
+   "expected": [
+    {
+     "file": "MK4_Handbook_1.02.pdf",
+     "pages": [
+      9
+     ]
+    }
+   ],
+   "type": "direct"
+  },
+  {
+   "question": "What does the selftest check when I first switch the printer on?",
+   "expected": [
+    {
+     "file": "MK4_Handbook_1.02.pdf",
+     "pages": [
+      19,
+      28
+     ]
+    }
+   ],
+   "type": "direct"
+  },
+  {
+   "question": "How do I update the firmware?",
+   "expected": [
+    {
+     "file": "MK4_Handbook_1.02.pdf",
+     "pages": [
+      31
+     ]
+    }
+   ],
+   "type": "direct"
+  },
+  {
+   "question": "How do I connect the printer to Wi-Fi?",
+   "expected": [
+    {
+     "file": "MK4_Handbook_1.02.pdf",
+     "pages": [
+      34
+     ]
+    }
+   ],
+   "type": "direct"
+  },
+  {
+   "question": "What nozzle and bed temperature should I use for PETG?",
+   "expected": [
+    {
+     "file": "MK4_Handbook_1.02.pdf",
+     "pages": [
+      51
+     ]
+    }
+   ],
+   "type": "direct"
+  },
+  {
+   "question": "How do I lubricate the bearings?",
+   "expected": [
+    {
+     "file": "MK4_Handbook_1.02.pdf",
+     "pages": [
+      60,
+      61
+     ]
+    }
+   ],
+   "type": "direct"
+  },
+  {
+   "question": "How do I check the belt tension?",
+   "expected": [
+    {
+     "file": "MK4_Handbook_1.02.pdf",
+     "pages": [
+      64
+     ]
+    }
+   ],
+   "type": "direct"
+  },
+  {
+   "question": "What is the print volume of the MK4?",
+   "expected": [
+    {
+     "file": "MK4_Handbook_1.02.pdf",
+     "pages": [
+      47
+     ]
+    }
+   ],
+   "type": "direct"
+  },
+  {
+   "question": "How do I add supports in PrusaSlicer?",
+   "expected": [
+    {
+     "file": "MK4_Handbook_1.02.pdf",
+     "pages": [
+      44,
+      45
+     ]
+    }
+   ],
+   "type": "direct"
+  },
+  {
+   "question": "How do I export G-code from PrusaSlicer?",
+   "expected": [
+    {
+     "file": "MK4_Handbook_1.02.pdf",
+     "pages": [
+      49
+     ]
+    }
+   ],
+   "type": "direct"
+  },
+  {
+   "question": "What comes in the box with the printer?",
+   "expected": [
+    {
+     "file": "MK4_Handbook_1.02.pdf",
+     "pages": [
+      14
+     ]
+    }
+   ],
+   "type": "direct"
+  },
+  {
+   "question": "How do I disconnect the power cable safely?",
+   "expected": [
+    {
+     "file": "MK4_Handbook_1.02.pdf",
+     "pages": [
+      17
+     ]
+    }
+   ],
+   "type": "direct"
+  },
+  {
+   "question": "Who do I contact in an emergency?",
+   "expected": [
+    {
+     "file": "PrusaMK4_SOP.pdf",
+     "pages": [
+      1
+     ]
+    }
+   ],
+   "type": "direct"
+  },
+  {
+   "question": "How should empty filament spools be recycled?",
+   "expected": [
+    {
+     "file": "PrusaMK4_SOP.pdf",
+     "pages": [
+      4
+     ]
+    }
+   ],
+   "type": "direct"
+  },
+  {
+   "question": "Plastic is not coming out of the nozzle",
+   "expected": [
+    {
+     "file": "MK4_Handbook_1.02.pdf",
+     "pages": [
+      29,
+      30,
+      62,
+      64
+     ]
+    }
+   ],
+   "type": "paraphrase"
+  },
+  {
+   "question": "My print won't stay stuck to the bed",
+   "expected": [
+    {
+     "file": "MK4_Handbook_1.02.pdf",
+     "pages": [
+      20,
+      21,
+      25,
+      26,
+      65
+     ]
+    }
+   ],
+   "type": "paraphrase"
+  },
+  {
+   "question": "The first layer looks squashed or too high",
+   "expected": [
+    {
+     "file": "MK4_Handbook_1.02.pdf",
+     "pages": [
+      26,
+      29,
+      65
+     ]
+    }
+   ],
+   "type": "paraphrase"
+  },
+  {
+   "question": "How do I get a finished part off the plate?",
+   "expected": [
+    {
+     "file": "MK4_Handbook_1.02.pdf",
+     "pages": [
+      27
+     ]
+    }
+   ],
+   "type": "paraphrase"
+  },
+  {
+   "question": "Is it okay to wipe the sheet with nail polish remover?",
+   "expected": [
+    {
+     "file": "MK4_Handbook_1.02.pdf",
+     "pages": [
+      10,
+      58,
+      59,
+      60
+     ]
+    }
+   ],
+   "type": "paraphrase"
+  },
+  {
+   "question": "Can I put a different size nozzle on?",
+   "expected": [
+    {
+     "file": "MK4_Handbook_1.02.pdf",
+     "pages": [
+      12,
+      35
+     ]
+    }
+   ],
+   "type": "paraphrase"
+  },
+  {
+   "question": "How do I get my print file onto the printer?",
+   "expected": [
+    {
+     "file": "MK4_Handbook_1.02.pdf",
+     "pages": [
+      32,
+      49
+     ]
+    },
+    {
+     "file": "PrusaMK4_SOP.pdf",
+     "pages": [
+      2
+     ]
+    }
+   ],
+   "type": "paraphrase"
+  },
+  {
+   "question": "Which plastic is easiest for beginners?",
+   "expected": [
+    {
+     "file": "MK4_Handbook_1.02.pdf",
+     "pages": [
+      22,
+      50
+     ]
+    }
+   ],
+   "type": "paraphrase"
+  },
+  {
+   "question": "The fan keeps giving an error",
+   "expected": [
+    {
+     "file": "MK4_Handbook_1.02.pdf",
+     "pages": [
+      61,
+      63
+     ]
+    }
+   ],
+   "type": "paraphrase"
+  },
+  {
+   "question": "What should I do after the print is done before touching it?",
+   "expected": [
+    {
+     "file": "MK4_Handbook_1.02.pdf",
+     "pages": [
+      27
+     ]
+    },
+    {
+     "file": "PrusaMK4_SOP.pdf",
+     "pages": [
+      3
+     ]
+    }
+   ],
+   "type": "paraphrase"
+  },
+  {
+   "question": "Can I print from an SD card?",
+   "expected": [
+    {
+     "file": "PrusaMK4_SOP.pdf",
+     "pages": [
+      2
+     ]
+    },
+    {
+     "file": "MK4_Handbook_1.02.pdf",
+     "pages": [
+      15,
+      32,
+      49,
+      63
+     ]
+    }
+   ],
+   "type": "conflict"
+  },
+  {
+   "question": "Does the extruder gear need oil?",
+   "expected": [
+    {
+     "file": "MK4_Handbook_1.02.pdf",
+     "pages": [
+      61
+     ]
+    }
+   ],
+   "type": "paraphrase"
+  }
+ ]
+}

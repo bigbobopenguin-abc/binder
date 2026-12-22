@@ -20,7 +20,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from binder import llm
-from binder.retrieval import get_index
+from binder.retrieval import active_mode, evaluated_mode, get_index
 
 ROOT = Path(__file__).resolve().parent
 ACCESS_CODE = os.environ.get("BINDER_ACCESS_CODE", "")   # optional shared password
@@ -70,7 +70,10 @@ def status():
     ix = get_index()
     return {
         "llm": llm.configured(),
+        "provider": llm.PROVIDER if llm.configured() else None,
         "model": llm.MODEL if llm.configured() else None,
+        "retrieval": active_mode(),
+        "retrieval_evaluated": evaluated_mode(),
         "needs_code": bool(ACCESS_CODE),
         "passages": len(ix.passages),
         "figures": len(ix.figures),
@@ -85,16 +88,17 @@ def ask(body: Ask, x_access_code: str | None = Header(default=None)):
 
     # Follow-ups like "what about the satin one?" need the earlier question too.
     prev = next((t["content"] for t in reversed(history) if t["role"] == "user"), "")
-    hits = ix.search(body.question, TOP_K)
+    mode = active_mode()
+    hits = ix.search(body.question, TOP_K, mode=mode)
     if prev and len(body.question.split()) < 8:
         seen = {h["id"] for h in hits}
-        hits += [h for h in ix.search(f"{prev} {body.question}", TOP_K) if h["id"] not in seen]
+        hits += [h for h in ix.search(f"{prev} {body.question}", TOP_K, mode=mode) if h["id"] not in seen]
         hits = hits[:TOP_K]
 
     evidence = [public_passage(p, n) for n, p in enumerate(hits, 1)]
 
     def events():
-        yield json.dumps({"type": "evidence", "evidence": evidence}) + "\n"
+        yield json.dumps({"type": "evidence", "evidence": evidence, "retrieval": mode}) + "\n"
         text = ""
         try:
             if llm.configured() and hits:
