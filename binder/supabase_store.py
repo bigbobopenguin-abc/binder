@@ -28,7 +28,10 @@ def _request(method: str, table: str, query: dict | None = None, body=None, pref
     url = f"{os.environ['SUPABASE_URL'].rstrip('/')}/rest/v1/{table}"
     if query:
         url += "?" + urllib.parse.urlencode(query, safe=",.()*")
-    headers = {"apikey": _key(), "Authorization": f"Bearer {_key()}", "Content-Type": "application/json"}
+    headers = {"apikey": _key(), "Content-Type": "application/json"}
+    if _key().startswith("eyJ"):
+        # legacy service_role key (a JWT). New sb_secret_ keys go in apikey only.
+        headers["Authorization"] = f"Bearer {_key()}"
     if prefer:
         headers["Prefer"] = prefer
     req = urllib.request.Request(url, method=method, headers=headers,
