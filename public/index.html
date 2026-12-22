@@ -432,6 +432,11 @@ body.panel-open .panel-btn,body:not([data-screen="app"]) .panel-btn{display:none
 .body.done .banner,.body.done .sources,.body.done .seen{animation:rise .4s var(--ease-out) .1s both}
 .fig{transition:transform .2s var(--ease-out),box-shadow .2s}
 .fig:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(0,0,0,.1)}
+.msg{scroll-margin-top:16px}
+@keyframes flash-q{0%,100%{box-shadow:0 0 0 0 rgba(242,192,29,0)}25%,60%{box-shadow:0 0 0 5px var(--yellow)}}
+.msg.user.flash .bubble{animation:flash-q 1.5s ease}
+.cite.flash{animation:flash-q 1.5s ease;border-radius:4px}
+.msg.bot.flash .bubble{animation:flash-q 1.5s ease}
 .opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .opt{border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:999px;padding:7px 16px;font:600 15px/1.2 var(--font);transition:transform .15s var(--spring),background .15s,color .15s}
 .opt:hover{background:var(--ink);color:#fff;transform:translateY(-2px)}
@@ -803,9 +808,18 @@ function showSourceList(key){
 }
 $("#vBody").addEventListener("click", ev=>{
   const r = ev.target.closest("[data-pe]"); if (!r) return;
+  readingSpot = chat.querySelector(`.msg.bot[data-turn="${panelTurn}"] .cite[data-e="${r.dataset.pe}"]`) || chat.querySelector(`.msg.bot[data-turn="${panelTurn}"]`) || readingSpot;
   openEvidence(r.dataset.pe, turnInfo(panelTurn).ev, panelTurn);
 });
-$("#vBack").onclick = ()=>showSourceList(panelTurn);
+$("#vBack").onclick = ()=>{ showSourceList(panelTurn); returnToReading(); };
+// Where you were reading when you opened a source, so back/close can take you there again.
+let readingSpot = null;
+function flash(el){ el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); setTimeout(()=>el.classList.remove("flash"), 1600); }
+function returnToReading(){
+  const el = readingSpot; if (!el || !el.isConnected) return;
+  // on phones the panel covers the chat, so wait until it has slid away
+  setTimeout(()=>{ el.scrollIntoView({block:"center", behavior:"smooth"}); flash(el); }, matchMedia("(max-width:900px)").matches ? 300 : 0);
+}
 $("#panelBtn").onclick = ()=>showSourceList(latestTurn());
 /* ---------- drag to resize (sidebar and sources panel), like Claude ---------- */
 const SIZES = {
@@ -857,8 +871,8 @@ function closePanel(){
   document.body.classList.remove("panel-open");
   document.querySelectorAll(".cite.on").forEach(c=>c.classList.remove("on"));
 }
-$("#vClose").onclick = closePanel;
-document.addEventListener("keydown", ev=>{ if (ev.key!=="Escape") return; if (document.body.classList.contains("side-open")) document.body.classList.remove("side-open"); else if ($("#viewer").classList.contains("open")) closePanel(); });
+$("#vClose").onclick = ()=>{ closePanel(); returnToReading(); };
+document.addEventListener("keydown", ev=>{ if (ev.key!=="Escape") return; if (document.body.classList.contains("side-open")) document.body.classList.remove("side-open"); else if ($("#viewer").classList.contains("open")){ closePanel(); returnToReading(); } });
 chat.addEventListener("click", ev=>{
   const chip = ev.target.closest(".chip"); if (chip){ ask(chip.dataset.q); return; }
   const opt = ev.target.closest(".opt");
@@ -872,6 +886,7 @@ chat.addEventListener("click", ev=>{
   const msg = c.closest(".msg");
   document.querySelectorAll(".cite.on").forEach(x=>x.classList.remove("on"));
   if (c.classList.contains("cite")) c.classList.add("on");
+  readingSpot = c;
   openEvidence(c.dataset.e, lastEvidence[msg.dataset.turn] || [], msg.dataset.turn);
 });
 
@@ -1098,7 +1113,7 @@ async function openSaved(cid, index){
     renderSide(); updatePanelCount();
   }
   const target = chat.querySelector(`.msg.user[data-turn="${cid}-${index||0}"]`);
-  target?.scrollIntoView({block:"start", behavior:"smooth"});
+  if (target){ target.scrollIntoView({block:"start", behavior:"smooth"}); flash(target); }
 }
 $("#newq").onclick = ()=>{ if (busy || !me) return; startConversation(); closeSide(); window.scrollTo({top:0, behavior:"smooth"}); q.focus(); };
 $("#sideList").addEventListener("click", async ev=>{
