@@ -39,9 +39,13 @@ SYNONYMS = {
 
 
 def stem(word: str) -> str:
+    """Very small stemmer: change/changes/changing/changed -> chang."""
     for suffix in ("ing", "edly", "ed", "es", "s"):
         if len(word) > len(suffix) + 3 and word.endswith(suffix):
-            return word[: -len(suffix)]
+            word = word[: -len(suffix)]
+            break
+    if len(word) > 4 and word.endswith("e"):
+        word = word[:-1]
     return word
 
 
