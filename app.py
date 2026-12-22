@@ -134,4 +134,6 @@ def ask(body: Ask, x_access_code: str | None = Header(default=None)):
 
 # Local development: serve the page and images. On Vercel, files in public/
 # are served by the CDN before requests reach this app.
-app.mount("/", StaticFiles(directory=ROOT / "public", html=True), name="public")
+# (Vercel does not copy public/ into the function, so only mount it if present.)
+if (ROOT / "public").is_dir():
+    app.mount("/", StaticFiles(directory=ROOT / "public", html=True), name="public")
