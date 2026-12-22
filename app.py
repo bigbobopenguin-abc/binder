@@ -237,6 +237,18 @@ def status():
     }
 
 
+def team_users() -> list[dict]:
+    """Names and roles from the "Who's using Binder?" screen, so Binder can answer
+    "who's in my team?". Empty when there is no database or it can't be reached."""
+    if not store.available():
+        return []
+    try:
+        return [{"name": p["name"], "role": p["role"]} for p in store.list_profiles()]
+    except Exception as exc:
+        print("team list unavailable:", type(exc).__name__, exc)
+        return []
+
+
 @app.post("/api/ask")
 def ask(body: Ask, x_access_code: str | None = Header(default=None)):
     check_code(x_access_code)
@@ -270,7 +282,8 @@ def ask(body: Ask, x_access_code: str | None = Header(default=None)):
         text = ""
         try:
             if llm.configured() and hits:
-                for chunk in llm.stream_answer(body.question, history, hits, body.role, body.images, body.name):
+                for chunk in llm.stream_answer(body.question, history, hits, body.role, body.images, body.name,
+                                               team_users()):
                     text += chunk
                     yield json.dumps({"type": "delta", "text": chunk}) + "\n"
             else:
