@@ -227,3 +227,28 @@ def test_supabase_backend(monkeypatch):
     assert all("resolution=merge-duplicates" in c[3] for c in calls if c[0] == "POST")
     store.delete_profile("u-123456")
     assert tables == {"binder_profiles": [], "binder_chats": []}
+
+
+def test_singapore_emergency_note():
+    import app as binder_app
+    sop = {"file": "PrusaMK4_SOP.pdf"}
+    hb = {"file": "MK4_Handbook_1.02.pdf"}
+    notes = binder_app.safety_notes("Who do I call in an emergency?", "Call 911 [E1].", [sop])
+    assert notes and "995" in notes[0] and "999" in notes[0]
+    assert binder_app.safety_notes("Who do I call in an emergency?", "x", [hb]) == []
+    assert binder_app.safety_notes("How do I load filament?", "Use the menu [E1].", [sop]) == []
+
+
+def test_done_event_carries_notes(monkeypatch):
+    from fastapi.testclient import TestClient
+    import json as _json
+    import app as binder_app
+    monkeypatch.setattr(binder_app.llm, "configured", lambda: True)
+    monkeypatch.setattr(binder_app.llm, "stream_answer",
+                        lambda q, h, p, role=None: iter(["Call 911 [E1]."]))
+    r = TestClient(binder_app.app).post("/api/ask", json={"question": "Who do I call in an emergency?"})
+    events = [_json.loads(l) for l in r.text.splitlines() if l.strip()]
+    ev = next(e for e in events if e["type"] == "evidence")["evidence"]
+    done = next(e for e in events if e["type"] == "done")
+    if ev[0]["file"] == "PrusaMK4_SOP.pdf":
+        assert done["notes"] and "995" in done["notes"][0]

@@ -76,6 +76,25 @@ def extractive(passages: list[dict]) -> str:
     return "\n".join(out)
 
 
+# ---------- fixed safety notes (added by code, not by the model) ----------
+
+EMERGENCY = re.compile(r"emergenc|911|\b(fire|smoke|injur\w*|hurt|burn\w*|bleed\w*|ambulance|police|"
+                       r"accident|first aid|evacuat\w*|ehs|unconscious|shock)\b", re.I)
+SG_EMERGENCY_NOTE = (
+    "The site SOP was written for Penn State Abington in the USA, so its emergency numbers "
+    "(911 and the campus EHS line) are for that campus. In Singapore, call 995 for fire or an "
+    "ambulance and 999 for the police, then follow your own workshop's emergency procedure. "
+    "(General Singapore information, not from Binder's documents.)")
+
+
+def safety_notes(question: str, answer: str, used: list[dict]) -> list[str]:
+    """Always add the Singapore note when an emergency answer leans on the US site SOP."""
+    uses_sop = any(p["file"] == "PrusaMK4_SOP.pdf" for p in used)
+    if uses_sop and (EMERGENCY.search(question) or EMERGENCY.search(answer)):
+        return [SG_EMERGENCY_NOTE]
+    return []
+
+
 # ---------- sign-in, users and saved conversations ----------
 
 class Login(BaseModel):
@@ -106,6 +125,7 @@ class SavedTurn(BaseModel):
     mode: str = Field(default="", max_length=20)
     cited: list[str] = Field(default_factory=list, max_length=20)
     error: str = Field(default="", max_length=300)
+    notes: list[str] = Field(default_factory=list, max_length=3)
     ev: list[SavedEvidence] = Field(default_factory=list, max_length=12)
     figures: list[dict] = Field(default_factory=list, max_length=MAX_FIGURES)
 
@@ -256,6 +276,7 @@ def ask(body: Ask, x_access_code: str | None = Header(default=None)):
                 figures.append({**f, "evidence": f"E{n}"})
         yield json.dumps({
             "type": "done",
+            "notes": safety_notes(body.question, text, [hits[n - 1] for n in valid] or hits[:3]),
             "cited": [f"E{n}" for n in valid],
             "invalid": [f"E{n}" for n in cited if n not in valid],
             "figures": figures[:MAX_FIGURES],

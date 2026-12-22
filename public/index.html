@@ -79,6 +79,7 @@ main{flex:1;width:100%;max-width:760px;margin:0 auto;padding:22px 16px 180px}
 .banner.clarify{background:var(--blue-bg);border-color:var(--blue-line)}
 .banner.notfound{background:var(--grey-bg);border-color:#9A9D9F}
 .banner.error{background:#FDECEA;border-color:var(--red)}
+.banner.safety{background:#FFF4D6;border-color:var(--red)}
 .figs{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-top:12px}
 .fig{border:1px solid var(--line);border-radius:10px;background:#fff;padding:6px;text-align:left}
 .fig img{width:100%;height:140px;object-fit:contain;display:block;background:#fafafa;border-radius:6px}
@@ -619,7 +620,7 @@ const Store = {
   },
   async saveChat(chat){
     if (this.remote){
-      const turns = chat.turns.map(t=>({q:t.q, text:t.text, mode:t.mode, cited:t.cited, error:t.error, figures:t.figures,
+      const turns = chat.turns.map(t=>({q:t.q, text:t.text, mode:t.mode, cited:t.cited, error:t.error, figures:t.figures, notes:t.notes||[],
         ev:t.evidence.map(e=>({pid:e.pid, found_by:e.found_by||{}}))}));
       return api("/api/chats/"+chat.id, {method:"PUT", body:JSON.stringify({profile:chat.profile, title:chat.title, turns})});
     }
@@ -772,6 +773,7 @@ function answerHtml(t){
   modeUsed = t.mode || modeUsed;
   let html = renderAnswer(t.text, t.evidence, t.cited);
   if (t.error) html += `<div class="banner error"><b>Answer service unavailable</b>${esc(t.error)}</div>`;
+  for (const n of (t.notes||[])) html += `<div class="banner safety"><b>Safety note for Singapore</b>${esc(n)}</div>`;
   html += figuresBlock(t.figures||[], t.evidence);
   html += sourcesBlock(t.evidence, t.cited.length ? t.cited : (t.error ? t.evidence.slice(0,3).map(e=>e.id) : []));
   return html;
@@ -844,7 +846,7 @@ async function ask(question){
       }
     }
     if (!done) throw new Error("stream ended early");
-    Object.assign(conv.turns[i], {text, evidence, cited:done.cited, figures:done.figures, error});
+    Object.assign(conv.turns[i], {text, evidence, cited:done.cited, figures:done.figures, error, notes:done.notes||[]});
     body.innerHTML = answerHtml(conv.turns[i]);
     pullBinders(evidence, done.cited);
     history = turnsToHistory(conv.turns);

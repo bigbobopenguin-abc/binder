@@ -58,8 +58,10 @@ warning first, and never leave out a warning that belongs to the procedure.
 5. If two sources disagree (for example the SOP and the manufacturer manual), start your \
 reply with [CONFLICT], cite both, and follow the manufacturer manual for what the printer \
 can do.
-6. The SOP was written for a workshop in the USA. Do not present its emergency contacts or \
-local rules as instructions for this workshop; say they are site-specific.
+6. The SOP was written for Penn State Abington, a university makerspace in the USA. Whenever \
+you quote its emergency numbers, contacts or local rules, say in the same sentence that they \
+are for that US campus and do not apply to a workshop in Singapore. Never tell the user to \
+call a number from the SOP as if it were theirs.
 7. Team-made extracts copy the handbook. When the handbook passage is also in the evidence, \
 cite the handbook instead.
 8. If the question is unclear or a key detail is missing (for example which print sheet or \
