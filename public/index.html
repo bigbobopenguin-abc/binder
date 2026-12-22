@@ -118,7 +118,21 @@ form:focus-within{border-color:var(--ink)}
 #ask{padding-left:8px}
 .attach{flex:none;width:40px;height:40px;border-radius:12px;border:0;background:transparent;color:var(--ink-2);display:grid;place-items:center}
 .attach:hover{background:var(--bubble)}
-.mic.on{background:var(--red);color:#fff;animation:micpulse 1.2s ease-in-out infinite}
+.mic.on{background:var(--red);color:#fff;animation:micpulse 1.2s ease-in-out infinite;box-shadow:0 0 0 calc(var(--lvl,0) * 10px) rgba(215,55,43,.25);transition:box-shadow .08s linear}
+.mic.on.live{animation:none}
+.voice{max-width:760px;margin:0 auto 8px;display:flex;align-items:center;gap:10px;background:var(--ink);color:#fff;border-radius:999px;padding:8px 16px;box-shadow:0 6px 20px rgba(0,0,0,.18);animation:voice-in .3s var(--spring,ease) both}
+.voice[hidden]{display:none}
+@keyframes voice-in{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
+.v-dot{width:10px;height:10px;border-radius:50%;background:var(--red);animation:recdot 1s ease-in-out infinite}
+@keyframes recdot{50%{opacity:.35}}
+.v-label{font:800 14px/1 var(--display);letter-spacing:.1em;text-transform:uppercase}
+.v-bars{flex:1;display:flex;align-items:center;justify-content:center;gap:3px;height:28px}
+.v-bars i{width:4px;height:calc(4px + var(--h,0) * 24px);border-radius:2px;background:var(--yellow);transition:height .08s linear}
+.voice:not(.live) .v-bars i{animation:wave 1.1s ease-in-out infinite}
+.voice:not(.live) .v-bars i:nth-child(odd){animation-delay:-.4s}.voice:not(.live) .v-bars i:nth-child(3n){animation-delay:-.7s}.voice:not(.live) .v-bars i:nth-child(4n){animation-delay:-.2s}
+@keyframes wave{0%,100%{height:5px}50%{height:22px}}
+.v-hint{font-size:12.5px;color:#A9AEAB}
+@media (max-width:640px){.v-hint{display:none}}
 @keyframes micpulse{50%{box-shadow:0 0 0 6px rgba(215,55,43,.2)}}
 
 .shots{max-width:760px;margin:0 auto 8px;display:flex;gap:8px;flex-wrap:wrap}
@@ -546,6 +560,11 @@ header h1,.w-title,.p-title,.side-brand,.p-brand,.pform h2{font-family:var(--ste
 
 <div class="dock">
   <div class="shots" id="shots" hidden></div>
+  <div class="voice" id="voice" hidden aria-live="polite">
+    <span class="v-dot" aria-hidden="true"></span><span class="v-label">Listening…</span>
+    <span class="v-bars" id="vBars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+    <span class="v-hint">tap the mic to stop</span>
+  </div>
   <form id="ask">
     <button class="attach" id="attach" type="button" aria-label="Add a photo of your printer or print" title="Add a photo (up to 3)">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>
@@ -1134,6 +1153,43 @@ $("#shots").addEventListener("click", ev=>{ const b = ev.target.closest("[data-r
   btn.hidden = false;
   let rec = null, before = "";
   function stop(){ if (rec){ rec.stop(); } }
+  // Sound-wave effect: reads the microphone's loudness (nothing is recorded or sent anywhere).
+  const voice = $("#voice"), bars = [...$("#vBars").children];
+  let meter = null;
+  async function startMeter(){
+    voice.hidden = false; voice.classList.remove("live");
+    if (matchMedia("(prefers-reduced-motion:reduce)").matches || !navigator.mediaDevices?.getUserMedia) return;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+      if (!rec){ stream.getTracks().forEach(t=>t.stop()); return; }      // stopped while we were asking
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const an = ctx.createAnalyser(); an.fftSize = 256; an.smoothingTimeConstant = .6;
+      ctx.createMediaStreamSource(stream).connect(an);
+      const data = new Uint8Array(an.frequencyBinCount), wave = new Uint8Array(an.fftSize);
+      meter = {stream, ctx, raf:0};
+      voice.classList.add("live"); btn.classList.add("live");
+      const tick = ()=>{
+        an.getByteFrequencyData(data); an.getByteTimeDomainData(wave);
+        // overall loudness (RMS), so every bar moves when you talk
+        let rms = 0; for (const x of wave){ const d = (x-128)/128; rms += d*d; }
+        rms = Math.min(1, Math.sqrt(rms / wave.length) * 3);
+        bars.forEach((b,i)=>{
+          // mirrored: the middle bars follow the low voice range (~200-1000 Hz), the outer ones higher sounds
+          const k = Math.abs(i - (bars.length-1)/2) / (bars.length/2);
+          const v = data[1 + Math.floor(k * 18)] / 255;
+          const h = Math.max(v * 1.2, rms * (1 - k * 0.5)) * (0.85 + Math.random() * 0.3);
+          b.style.setProperty("--h", Math.pow(Math.min(1, h), 1.3).toFixed(2));
+        });
+        btn.style.setProperty("--lvl", rms.toFixed(2));
+        meter.raf = requestAnimationFrame(tick);
+      };
+      tick();
+    } catch { /* no level access: the bars keep their gentle idle wave */ }
+  }
+  function stopMeter(){
+    voice.hidden = true; voice.classList.remove("live"); btn.classList.remove("live"); btn.style.removeProperty("--lvl");
+    if (meter){ cancelAnimationFrame(meter.raf); meter.stream.getTracks().forEach(t=>t.stop()); meter.ctx.close(); meter = null; }
+  }
   function setOn(on){ btn.classList.toggle("on", on); btn.setAttribute("aria-pressed", on); btn.title = on ? "Stop listening" : "Speak your question"; q.placeholder = on ? "Listening… speak now" : "Ask, or add a photo"; }
   btn.onclick = ()=>{
     if (rec){ stop(); return; }
@@ -1152,8 +1208,8 @@ $("#shots").addEventListener("click", ev=>{ const b = ev.target.closest("[data-r
       if (ev.error === "not-allowed" || ev.error === "service-not-allowed")
         alert("Binder can't use the microphone. Allow microphone access for this site in your browser settings.");
     };
-    rec.onend = ()=>{ rec = null; setOn(false); q.focus(); };
-    try { rec.start(); setOn(true); } catch { rec = null; }
+    rec.onend = ()=>{ rec = null; setOn(false); stopMeter(); q.focus(); };
+    try { rec.start(); setOn(true); startMeter(); } catch { rec = null; }
   };
 })();
 
