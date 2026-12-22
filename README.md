@@ -60,7 +60,7 @@ you have permission to publish them.
 |---|---|---|
 | `ANTHROPIC_API_KEY` | — | Claude API key (server only, never in the browser) |
 | `BINDER_ACCESS_CODE` | empty | Shared password for asking questions |
-| `BINDER_MODEL` | `claude-opus-5-6` | Model ID |
+| `BINDER_MODEL` | `claude-sonnet-5-5` | Model ID, e.g. `claude-sonnet-5` |
 | `BINDER_EFFORT` | `low` | How much the model thinks; `low` keeps replies fast |
 | `LLM_PROVIDER` | `anthropic` | To switch provider later, add a function in `binder/llm.py` |
 

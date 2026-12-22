@@ -11,8 +11,10 @@ import os
 from typing import Iterator
 
 PROVIDER = os.environ.get("LLM_PROVIDER", "anthropic")
-MODEL = os.environ.get("BINDER_MODEL", "claude-opus-5-6")
+MODEL = os.environ.get("BINDER_MODEL", "claude-sonnet-5-5")
 EFFORT = os.environ.get("BINDER_EFFORT", "low")       # low keeps replies fast
+# Models that accept server-side refusal fallbacks (Sonnet 5 does not need it).
+FALLBACK_MODELS = {"claude-sonnet-5-5", "claude-sonnet-5-6", "claude-opus-5-5", "claude-opus-5-6"}
 MAX_ANSWER_TOKENS = int(os.environ.get("BINDER_MAX_TOKENS", "4000"))
 
 SYSTEM_PROMPT = """You are Binder, an assistant for workshop operators and maintenance \
@@ -78,15 +80,17 @@ def _stream_anthropic(messages: list[dict]) -> Iterator[str]:
     import anthropic
 
     client = anthropic.Anthropic(max_retries=1, timeout=60)
+    extra = {}
+    if MODEL in FALLBACK_MODELS:
+        # If the model declines a request, the API retries it on a fallback model.
+        extra = {"betas": ["server-side-fallback-2026-07-01"], "fallbacks": "default"}
     with client.beta.messages.stream(
         model=MODEL,
         max_tokens=MAX_ANSWER_TOKENS,
         system=SYSTEM_PROMPT,
         messages=messages,
         output_config={"effort": EFFORT},
-        # If the model declines a request, the API retries it on a fallback model.
-        betas=["server-side-fallback-2026-07-01"],
-        fallbacks="default",
+        **extra,
     ) as stream:
         yield from stream.text_stream
         final = stream.get_final_message()
