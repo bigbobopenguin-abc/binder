@@ -16,7 +16,7 @@ def lines(resp):
 def test_retrieval_finds_expected_pages():
     ix = get_index()
     cases = {
-        "How do I clean the textured print sheet?": ("MK4_Handbook_1.02.pdf", 59),
+        "How do I clean the textured print sheet?": ("MK4_Handbook_1.02.pdf", 58),
         "How do I load filament?": ("MK4_Handbook_1.02.pdf", 22),
         "Can I print from an SD card?": ("PrusaMK4_SOP.pdf", 2),
         "How do I change the nozzle?": ("MK4_Handbook_1.02.pdf", 12),

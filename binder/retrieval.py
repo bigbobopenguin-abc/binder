@@ -28,6 +28,8 @@ SYNONYMS = {
     "clog": ["clogged", "jam"],
     "clogged": ["clog", "jam"],
     "ipa": ["isopropyl", "alcohol"],
+    "clean": ["cleaning", "isopropyl", "alcohol", "degreasing", "wipe"],
+    "wash": ["cleaning", "water", "soap"],
     "isopropyl": ["ipa"],
     "nozzle": ["hotend"],
     "filament": ["material"],
@@ -48,13 +50,18 @@ def tokens(text: str) -> list[str]:
     return [stem(w) for w in words if w not in STOP and len(w) > 1]
 
 
-def query_tokens(text: str) -> list[str]:
-    out = []
+SYNONYM_WEIGHT = 0.35   # a synonym counts for less than the word the user typed
+
+
+def query_tokens(text: str) -> dict[str, float]:
+    """Query terms with weights: 1 for the user's own words, less for synonyms."""
+    out: dict[str, float] = {}
     for w in re.findall(r"[a-z0-9]+", text.lower()):
         if w in STOP or len(w) < 2:
             continue
-        out.append(stem(w))
-        out += [stem(s) for s in SYNONYMS.get(w, [])]
+        out[stem(w)] = 1.0
+        for syn in SYNONYMS.get(w, []):
+            out.setdefault(stem(syn), SYNONYM_WEIGHT)
     return out
 
 
@@ -73,12 +80,12 @@ class Index:
         for f in self.figures:
             self.figs_by_page.setdefault((f["file"], f["page"]), []).append(f)
 
-    def score(self, q: list[str], i: int) -> float:
+    def score(self, q: dict[str, float], i: int) -> float:
         d, length, s = self.docs[i], self.lens[i], 0.0
-        for t in set(q):
+        for t, weight in q.items():
             tf = d.get(t)
             if tf:
-                s += self.idf[t] * tf * (self.k1 + 1) / (
+                s += weight * self.idf[t] * tf * (self.k1 + 1) / (
                     tf + self.k1 * (1 - self.b + self.b * length / self.avg))
         return s
 

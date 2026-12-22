@@ -24,7 +24,7 @@ from binder.retrieval import get_index
 
 ROOT = Path(__file__).resolve().parent
 ACCESS_CODE = os.environ.get("BINDER_ACCESS_CODE", "")   # optional shared password
-TOP_K = 6
+TOP_K = 8
 MAX_FIGURES = 3
 
 app = FastAPI(title="Binder")
