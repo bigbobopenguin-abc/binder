@@ -18,7 +18,7 @@ import time
 from typing import Annotated, Literal
 
 from fastapi import FastAPI, Header, HTTPException, Path as PathParam
-from fastapi.responses import StreamingResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -114,6 +114,13 @@ class Chat(BaseModel):
     profile: str = Field(pattern=ID)
     title: str = Field(max_length=200)
     turns: list[SavedTurn] = Field(max_length=40)
+
+
+@app.exception_handler(store._sb.StoreError)
+def store_error(request, exc):
+    # Shows Supabase's own message (for example a missing table); never the key.
+    print("database error:", exc)
+    return JSONResponse(status_code=502, content={"detail": f"Database error: {exc}"})
 
 
 def need_store() -> None:

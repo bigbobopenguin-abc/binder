@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import os
 import urllib.parse
+import urllib.error
 import urllib.request
 
 MAX_CHATS_PER_PROFILE = 50
@@ -36,9 +37,22 @@ def _request(method: str, table: str, query: dict | None = None, body=None, pref
         headers["Prefer"] = prefer
     req = urllib.request.Request(url, method=method, headers=headers,
                                  data=json.dumps(body).encode() if body is not None else None)
-    with urllib.request.urlopen(req, timeout=10) as resp:
-        raw = resp.read()
+    try:
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            raw = resp.read()
+    except urllib.error.HTTPError as exc:
+        try:
+            info = json.loads(exc.read())
+            msg = info.get("message") or info.get("msg") or info.get("error") or ""
+            code = info.get("code") or ""
+        except Exception:
+            msg, code = "", ""
+        raise StoreError(f"Supabase {exc.code} {code}: {msg}".strip()) from None
     return json.loads(raw) if raw else None
+
+
+class StoreError(RuntimeError):
+    pass
 
 
 def _eq(v: str) -> str:
