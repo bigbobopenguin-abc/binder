@@ -26,6 +26,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 /* ---------- header + shelf ---------- */
 header{background:var(--yellow);position:relative;padding:28px 16px 0}
+@media (min-width:1101px){body[data-screen="app"] header{padding-right:110px}}
 .head{max-width:1000px;margin:0 auto;display:flex;justify-content:space-between;gap:24px;align-items:flex-start;flex-wrap:wrap}
 h1{font:700 52px/0.95 var(--display);letter-spacing:.01em;margin:0;text-transform:uppercase}
 .tag{margin:8px 0 0;max-width:470px;font-size:17px;color:#2b2610}
@@ -271,7 +272,7 @@ body[data-screen="welcome"], body[data-screen="picker"]{padding-left:0!important
 .side-h{font:700 12px var(--display);letter-spacing:.14em;color:#9DA3A0;margin:14px 6px 6px;text-transform:uppercase}
 .side-empty{color:#9DA3A0;font-size:14.5px;margin:4px 6px}
 .conv{margin:0 0 10px}
-.conv-title{display:block;width:100%;text-align:left;border:0;background:none;color:#fff;font:600 15px/1.3 var(--font);padding:7px 8px;border-radius:8px}
+.conv-title{display:block;width:100%;text-align:left;border:0;background:none;color:#fff;font:600 15px/1.3 var(--font);padding:7px 8px;border-radius:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .conv.cur .conv-title{background:#2E3236}
 .conv-title:hover{background:#2A2E31}
 .conv ol{list-style:none;margin:2px 0 0;padding:0 0 0 10px;border-left:2px solid #34393D;margin-left:12px}
@@ -281,8 +282,24 @@ body[data-screen="welcome"], body[data-screen="picker"]{padding-left:0!important
 .side-foot b{color:#E9EAE7;font-weight:600}
 .menu-btn{display:none;position:fixed;top:12px;left:12px;z-index:26;width:42px;height:42px;border:0;border-radius:10px;background:var(--ink);color:#fff;font-size:20px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 .side-scrim{display:none}
-.panel-btn{position:fixed;top:12px;right:12px;z-index:26;width:42px;height:42px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.08)}
-.panel-btn:hover{background:var(--bubble)}
+.resizer{display:none;position:absolute;top:0;bottom:0;width:10px;z-index:5;cursor:col-resize;touch-action:none}
+.resizer::after{content:"";position:absolute;top:0;bottom:0;left:4px;width:2px;background:transparent;transition:background .15s}
+.resizer:hover::after,.resizer:focus-visible::after,body.resizing .resizer::after{background:var(--yellow)}
+.resizer:focus-visible{outline:none}
+#sideResize{right:-5px}
+#panelResize{left:-5px}
+body.resizing,body.resizing *{transition:none!important;user-select:none;cursor:col-resize!important}
+@media (min-width:1101px){#sideResize{display:block}}
+@media (min-width:901px){#panelResize{display:block}}
+.panel-btn{position:fixed;top:12px;right:12px;z-index:26;height:42px;padding:0 14px 0 12px;border:0;border-radius:10px;background:var(--ink);color:#fff;display:flex;align-items:center;gap:8px;box-shadow:0 2px 8px rgba(0,0,0,.25),inset 0 -3px 0 rgba(0,0,0,.35);transition:transform .12s ease,background .12s}
+.panel-btn:hover{background:#2E3236;transform:translateY(-1px)}
+.panel-btn:active{transform:none}
+.panel-btn:focus-visible{outline:3px solid var(--yellow,#F2C318);outline-offset:2px}
+.pb-label{font:800 15px/1 var(--display);letter-spacing:.08em;text-transform:uppercase;padding-top:1px}
+.pb-count{min-width:22px;height:22px;padding:0 6px;border-radius:4px 4px 4px 0;background:var(--red);color:#fff;font:800 13px/22px var(--display);text-align:center;margin-right:-4px}
+.panel-btn.bump .pb-count{animation:bump .5s ease}
+@keyframes bump{30%{transform:scale(1.3)}}
+.panel-btn{padding:0 10px}.pb-label{display:none}
 body.panel-open .panel-btn,body:not([data-screen="app"]) .panel-btn{display:none}
 .plist-h{font:800 12px var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:14px 0 4px}
 .plist-h:first-child{margin-top:0}
@@ -406,10 +423,12 @@ header h1,.w-title,.p-title,.side-brand,.p-brand,.pform h2{font-family:var(--ste
     <button class="newq" id="newq" type="button"><span aria-hidden="true">＋</span> New question</button>
   </div>
   <nav class="side-list" id="sideList"></nav>
+  <div class="resizer" id="sideResize" data-resize="side" role="separator" aria-orientation="vertical" aria-label="Resize sidebar" tabindex="0" title="Drag to resize · double-click to reset"></div>
   <div class="side-foot" id="sideFoot"></div>
 </aside>
 <button class="panel-btn" id="panelBtn" type="button" aria-label="Show sources panel" title="Show sources" aria-controls="viewer">
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16M8.5 10l2 2-2 2"/></svg>
+  <span class="pb-label">Sources</span><span class="pb-count" id="panelCount" hidden></span>
 </button>
 <button class="menu-btn" id="menuBtn" type="button" aria-label="Show questions in this session" aria-controls="side">☰</button>
 <div class="side-scrim" id="sideScrim"></div>
@@ -447,6 +466,7 @@ header h1,.w-title,.p-title,.side-brand,.p-brand,.pform h2{font-family:var(--ste
 </div>
 
 <aside id="viewer" class="panel" aria-label="Source page" aria-hidden="true">
+  <div class="resizer" id="panelResize" data-resize="panel" role="separator" aria-orientation="vertical" aria-label="Resize sources panel" tabindex="0" title="Drag to resize · double-click to reset"></div>
   <div class="dlg-head">
     <div><h2 id="vTitle"></h2><div class="sub" id="vSub"></div></div>
     <div class="tools"><button class="x back" id="vBack" type="button" aria-label="Back to all sources" title="All sources" hidden>←</button><a class="ext" id="vExt" target="_blank" rel="noopener" title="Open in the original PDF" aria-label="Open in the original PDF" hidden>↗</a><button class="x" id="vClose" aria-label="Close source panel">×</button></div>
@@ -656,6 +676,47 @@ $("#vBody").addEventListener("click", ev=>{
 });
 $("#vBack").onclick = ()=>showSourceList(panelTurn);
 $("#panelBtn").onclick = ()=>showSourceList(latestTurn());
+/* ---------- drag to resize (sidebar and sources panel), like Claude ---------- */
+const SIZES = {
+  side:  {v:"--side-w",  def:256, min:200, max:()=>Math.min(440, innerWidth*0.35), dir:1},
+  panel: {v:"--panel-w", def:()=>Math.min(innerWidth*0.46, 720), min:320, max:()=>innerWidth*0.7, dir:-1},
+};
+const val = x=>typeof x==="function" ? x() : x;
+function setSize(kind, px, save){
+  const z = SIZES[kind], w = Math.round(Math.max(z.min, Math.min(val(z.max), px)));
+  document.documentElement.style.setProperty(z.v, w + "px");
+  if (save) try { localStorage.setItem("binder-w-"+kind, w); } catch {}
+  return w;
+}
+for (const kind of Object.keys(SIZES)){
+  try { const w = +localStorage.getItem("binder-w-"+kind); if (w) setSize(kind, w); } catch {}
+  const h = document.querySelector(`[data-resize="${kind}"]`), z = SIZES[kind];
+  h.addEventListener("pointerdown", ev=>{
+    ev.preventDefault(); h.setPointerCapture(ev.pointerId);
+    const startX = ev.clientX, startW = parseFloat(getComputedStyle(document.documentElement).getPropertyValue(z.v)) || h.parentElement.getBoundingClientRect().width;
+    document.body.classList.add("resizing");
+    const move = e=>setSize(kind, startW + (e.clientX - startX) * z.dir);
+    const up = e=>{ setSize(kind, startW + (e.clientX - startX) * z.dir, true); document.body.classList.remove("resizing");
+      h.removeEventListener("pointermove", move); h.removeEventListener("pointerup", up); h.removeEventListener("pointercancel", up); };
+    h.addEventListener("pointermove", move); h.addEventListener("pointerup", up); h.addEventListener("pointercancel", up);
+  });
+  h.addEventListener("dblclick", ()=>{ document.documentElement.style.removeProperty(z.v); try { localStorage.removeItem("binder-w-"+kind); } catch {} });
+  h.addEventListener("keydown", ev=>{   // arrow keys resize too
+    if (ev.key!=="ArrowLeft" && ev.key!=="ArrowRight") return; ev.preventDefault();
+    const cur = h.parentElement.getBoundingClientRect().width;
+    setSize(kind, cur + (ev.key==="ArrowRight" ? 20 : -20) * z.dir, true);
+  });
+}
+addEventListener("resize", ()=>{ for (const k of Object.keys(SIZES)){ const w = parseFloat(document.documentElement.style.getPropertyValue(SIZES[k].v)); if (w) setSize(k, w); } });
+
+// The red tab on the button shows how many sources the latest answer cited.
+function updatePanelCount(){
+  const k = latestTurn(), n = k ? (turnInfo(k).cited.length || turnInfo(k).ev.length) : 0;
+  const c = $("#panelCount"), was = c.textContent;
+  c.hidden = !n; c.textContent = n || "";
+  $("#panelBtn").setAttribute("aria-label", n ? `Show sources panel (${n} sources)` : "Show sources panel");
+  if (n && String(n) !== was){ const b = $("#panelBtn"); b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump"); }
+}
 function openPanel(){
   const v = $("#viewer"); v.classList.add("open"); v.setAttribute("aria-hidden","false");
   document.body.classList.add("panel-open");
@@ -861,7 +922,7 @@ function closeSide(){ document.body.classList.remove("side-open"); }
 function startConversation(){
   cur = {id:newId("c"), profile:me.id, title:"", turns:[]};
   history = []; lastEvidence = {};
-  chat.innerHTML = ""; closePanel(); pullBinders([], []); welcome(); setStatusLine();
+  chat.innerHTML = ""; closePanel(); pullBinders([], []); welcome(); setStatusLine(); updatePanelCount();
   renderSide();
 }
 function turnsToHistory(turns){
@@ -894,7 +955,7 @@ async function openSaved(cid, index){
     });
     const last = c.turns[c.turns.length-1]; if (last) pullBinders(last.evidence, last.cited);
     history = turnsToHistory(c.turns);
-    renderSide();
+    renderSide(); updatePanelCount();
   }
   const target = chat.querySelector(`.msg.user[data-turn="${cid}-${index||0}"]`);
   target?.scrollIntoView({block:"start", behavior:"smooth"});
@@ -1040,7 +1101,8 @@ async function ask(question){
     Object.assign(conv.turns[i], {text, evidence, cited:done.cited, figures:done.figures, error, notes:done.notes||[]});
     body.innerHTML = answerHtml(conv.turns[i]);
     pullBinders(evidence, done.cited);
-    if ($("#viewer").classList.contains("open") && $("#vBack").hidden) showSourceList(turn);   // sources panel follows the newest answer
+    if ($("#viewer").classList.contains("open") && $("#vBack").hidden) showSourceList(turn);
+    updatePanelCount();   // sources panel follows the newest answer
     history = turnsToHistory(conv.turns);
     Store.saveChat(conv).then(refreshSaved).catch(()=>{ body.insertAdjacentHTML("beforeend", `<p class="save-note">Not saved to history (couldn't reach the database).</p>`); });
   } catch (err){
