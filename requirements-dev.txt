@@ -1,0 +1,8 @@
+# Extra packages for building the index and running tests on your computer.
+-r requirements.txt
+uvicorn
+pymupdf
+python-docx
+openpyxl
+pytest
+httpx
