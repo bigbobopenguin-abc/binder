@@ -225,6 +225,9 @@ body[data-screen="welcome"], body[data-screen="picker"]{padding-left:0!important
 .ptile:hover .uav.big{outline:4px solid #fff;outline-offset:3px}
 .uav{display:inline-grid;place-items:center;flex:none;width:34px;height:34px;border-radius:9px;color:#111;font:700 15px var(--display);letter-spacing:.04em}
 .uav.big{width:112px;height:112px;border-radius:20px;font-size:40px;box-shadow:inset 0 -6px 0 rgba(0,0,0,.18)}
+.uav.art{position:relative;overflow:hidden;align-items:end}
+.uav.art svg{width:100%;height:100%;display:block}
+.uav-ini{position:absolute;right:6px;top:6px;font:800 13px/1 var(--display);font-style:normal;letter-spacing:.04em;color:#fff;background:#1B1B1B;padding:4px 6px 3px;border-radius:6px}
 .uav.plus{background:#2E3236;color:#fff;font-size:52px;font-weight:600;box-shadow:inset 0 0 0 2px #4A5055}
 .pdel{border:1px solid #6B3A36;background:#2A1A19;color:#FFB4AC;border-radius:8px;padding:3px 10px;font-size:13.5px}
 .pick-err{color:#FFB4AC}
@@ -961,7 +964,34 @@ function showScreen(name){
   window.scrollTo(0,0);
 }
 const initials = n => n.trim().split(/\s+/).slice(0,2).map(w=>w[0]).join("").toUpperCase() || "?";
-const avatarHtml = (p, cls="") => `<span class="uav ${cls}" style="background:${p.color}" aria-hidden="true">${esc(initials(p.name))}</span>`;
+// Role characters, drawn in Binder's flat ink style on the user's colour (var(--bg)).
+const INK = "#1B1B1B";
+const BUST = `<path d="M12 104C12 78 29 67 50 67s38 11 38 37z" fill="${INK}"/><circle cx="50" cy="45" r="17" fill="${INK}"/>`;
+const ROLE_ART = {
+  // graduation cap with a tassel, and a shirt collar
+  Student: `${BUST}<path d="M42 67l8 11 8-11" fill="#fff"/>
+    <path d="M20 30L50 18l30 12-30 12z" fill="${INK}" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M33 36v8c5 4 29 4 34 0v-8" fill="${INK}" stroke="#fff" stroke-width="3"/>
+    <path d="M76 31v15" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="76" cy="48" r="3.5" fill="#fff"/>`,
+  // work cap and a big wrench across the shoulder
+  Technician: `${BUST}<path d="M31 41a19 19 0 0 1 38 0z" fill="#fff"/><path d="M62 41h14a3 3 0 0 1 0 6H62z" fill="#fff"/>
+    <g transform="translate(50 86) rotate(-45) scale(.8)"><rect x="-4.5" y="-6" width="9" height="34" rx="4.5" fill="#fff"/>
+    <circle cx="0" cy="-12" r="11" fill="#fff"/><rect x="-4" y="-26" width="8" height="11" rx="1" fill="${INK}"/></g>`,
+  // white hard hat and a hi-vis vest
+  Supervisor: `${BUST}<path d="M27 42a23 23 0 0 1 46 0z" fill="#fff"/><rect x="21" y="40" width="58" height="7" rx="3.5" fill="#fff"/>
+    <path d="M50 20v20" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>
+    <path d="M28 80l10 24M72 80l-10 24" stroke="#fff" stroke-width="6" stroke-linecap="round"/>`,
+  // ear defenders and safety glasses
+  Operator: `${BUST}<path d="M30 46a20 20 0 0 1 40 0" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+    <rect x="24" y="39" width="10" height="17" rx="5" fill="#fff"/><rect x="66" y="39" width="10" height="17" rx="5" fill="#fff"/>
+    <rect x="37" y="42" width="11" height="7" rx="3.5" fill="none" stroke="#fff" stroke-width="2.5"/><rect x="52" y="42" width="11" height="7" rx="3.5" fill="none" stroke="#fff" stroke-width="2.5"/>
+    <path d="M48 45.5h4" stroke="#fff" stroke-width="2.5"/>`,
+};
+const avatarHtml = (p, cls="") => {
+  const art = ROLE_ART[p.role];
+  if (!art) return `<span class="uav ${cls}" style="background:${p.color}" aria-hidden="true">${esc(initials(p.name))}</span>`;
+  return `<span class="uav art ${cls}" style="background:${p.color};--bg:${p.color}" aria-hidden="true"><svg viewBox="0 0 100 100">${art}</svg>${cls.includes("big") ? `<em class="uav-ini">${esc(initials(p.name))}</em>` : ""}</span>`;
+};
 
 function showWelcome(){
   $("#codeRow").hidden = !status.needs_code;
