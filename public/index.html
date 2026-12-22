@@ -432,6 +432,15 @@ body.panel-open .panel-btn,body:not([data-screen="app"]) .panel-btn{display:none
 .body.done .banner,.body.done .sources,.body.done .seen{animation:rise .4s var(--ease-out) .1s both}
 .fig{transition:transform .2s var(--ease-out),box-shadow .2s}
 .fig:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(0,0,0,.1)}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.opt{border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:999px;padding:7px 16px;font:600 15px/1.2 var(--font);transition:transform .15s var(--spring),background .15s,color .15s}
+.opt:hover{background:var(--ink);color:#fff;transform:translateY(-2px)}
+.opt:active{transform:scale(.96)}
+.opt.other{border-style:dashed;border-color:#9A9D9F;color:var(--muted);font-weight:500}
+.opt.other:hover{background:var(--bubble);color:var(--ink)}
+.opt.picked{background:var(--yellow);border-color:var(--ink);color:var(--ink)}
+.body.done .opt{animation:pop-in .35s var(--spring) both}
+.body.done .opt:nth-child(2){animation-delay:.05s}.body.done .opt:nth-child(3){animation-delay:.1s}.body.done .opt:nth-child(4){animation-delay:.15s}.body.done .opt:nth-child(n+5){animation-delay:.2s}
 .chip{transition:transform .18s var(--ease-out),border-color .18s,box-shadow .18s}
 .chip:hover{transform:translateY(-2px);border-color:var(--ink);box-shadow:0 4px 12px rgba(0,0,0,.08)}
 .cite{transition:transform .15s var(--spring),filter .15s}
@@ -681,6 +690,10 @@ const FLAGS = {
 };
 function renderAnswer(text, evidence, valid){
   let flags = [];
+  // Tap-to-answer choices: "[OPTIONS: a | b | c]" on the last line (hidden while it is still streaming in)
+  let opts = [];
+  text = text.replace(/\[OPTIONS:([^\]]*)\]\s*$/i, (_,list)=>{ opts = list.split("|").map(o=>o.trim().replace(/\[E\d+\]/g,"")).filter(Boolean).slice(0,5); return ""; })
+             .replace(/\[OPTIONS[^\]]*$/i, "");
   text = text.replace(/\[(CONFLICT|CLARIFY|NOT_FOUND|GENERAL)\]\s*/g, (_,f)=>{ if(!flags.includes(f)) flags.push(f); return ""; });
   let html = flags.map(f=>`<div class="banner ${FLAGS[f][0]}"><b>${FLAGS[f][1]}</b>${FLAGS[f][2]}</div>`).join("");
   html += md(text);
@@ -692,6 +705,7 @@ function renderAnswer(text, evidence, valid){
     const where = e.page ? "p. "+e.page : e.where.replace(/^section /,"").replace(/^sheet /,"");
     return `<button class="cite ${d.cls==="derived"?"derived":""}" data-e="${e.id}" title="${esc(e.file+', '+e.where)}">${esc(d.short)} · ${esc(where)}</button>`;
   });
+  if (opts.length) html += `<div class="opts" role="group" aria-label="Choose an answer">${opts.map(o=>`<button class="opt" data-opt="${esc(o)}">${esc(o)}</button>`).join("")}<button class="opt other" data-other="1">Other…</button></div>`;
   return html;
 }
 // Which search found this passage, and at what rank (1 = its best match).
@@ -847,6 +861,13 @@ $("#vClose").onclick = closePanel;
 document.addEventListener("keydown", ev=>{ if (ev.key!=="Escape") return; if (document.body.classList.contains("side-open")) document.body.classList.remove("side-open"); else if ($("#viewer").classList.contains("open")) closePanel(); });
 chat.addEventListener("click", ev=>{
   const chip = ev.target.closest(".chip"); if (chip){ ask(chip.dataset.q); return; }
+  const opt = ev.target.closest(".opt");
+  if (opt){
+    if (busy) return;
+    if (opt.dataset.other){ q.placeholder = "Type your answer…"; q.focus(); return; }
+    opt.closest(".opts").querySelectorAll(".opt").forEach(b=>b.classList.toggle("picked", b===opt));
+    ask(opt.dataset.opt); return;
+  }
   const c = ev.target.closest("[data-e]"); if (!c) return;
   const msg = c.closest(".msg");
   document.querySelectorAll(".cite.on").forEach(x=>x.classList.remove("on"));
@@ -1221,7 +1242,7 @@ async function ask(question){
   if (!question && imgs.length) question = "What went wrong here, and how do I fix it?";
   if (!question || busy || !me) return;
   send.classList.remove("fly"); void send.offsetWidth; send.classList.add("fly");
-  busy = true; send.disabled = true; q.value = ""; grow();
+  busy = true; send.disabled = true; q.value = ""; grow(); q.placeholder = "Ask, or add a photo";
   photos = []; renderShots();
   const conv = cur, i = conv.turns.length, turn = conv.id + "-" + i;
   const thumbs = imgs.length ? `<div class="uphotos">${imgs.map((src,j)=>`<img src="${src}" alt="Your photo ${j+1}">`).join("")}</div>` : "";
