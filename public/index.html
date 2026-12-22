@@ -281,6 +281,17 @@ body[data-screen="welcome"], body[data-screen="picker"]{padding-left:0!important
 .side-foot b{color:#E9EAE7;font-weight:600}
 .menu-btn{display:none;position:fixed;top:12px;left:12px;z-index:26;width:42px;height:42px;border:0;border-radius:10px;background:var(--ink);color:#fff;font-size:20px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 .side-scrim{display:none}
+.panel-btn{position:fixed;top:12px;right:12px;z-index:26;width:42px;height:42px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.panel-btn:hover{background:var(--bubble)}
+body.panel-open .panel-btn,body:not([data-screen="app"]) .panel-btn{display:none}
+.plist-h{font:800 12px var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:14px 0 4px}
+.plist-h:first-child{margin-top:0}
+.prow{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;border:0;border-bottom:1px dashed var(--line);background:none;padding:10px 4px;font:inherit;color:inherit;border-radius:6px}
+.prow:hover{background:var(--bubble)}
+.prow .cite{flex:none}
+.prow div{min-width:0;overflow-wrap:anywhere}
+.prow small{display:block;color:var(--muted);font-size:13.5px;margin-top:2px}
+.pempty{color:var(--muted)}
 @media (min-width:1101px){
   body{padding-left:var(--side-w);transition:padding-left .28s ease}
   .dock{left:var(--side-w);transition:left .28s ease}
@@ -397,6 +408,9 @@ header h1,.w-title,.p-title,.side-brand,.p-brand,.pform h2{font-family:var(--ste
   <nav class="side-list" id="sideList"></nav>
   <div class="side-foot" id="sideFoot"></div>
 </aside>
+<button class="panel-btn" id="panelBtn" type="button" aria-label="Show sources panel" title="Show sources" aria-controls="viewer">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16M8.5 10l2 2-2 2"/></svg>
+</button>
 <button class="menu-btn" id="menuBtn" type="button" aria-label="Show questions in this session" aria-controls="side">☰</button>
 <div class="side-scrim" id="sideScrim"></div>
 <header>
@@ -435,7 +449,7 @@ header h1,.w-title,.p-title,.side-brand,.p-brand,.pform h2{font-family:var(--ste
 <aside id="viewer" class="panel" aria-label="Source page" aria-hidden="true">
   <div class="dlg-head">
     <div><h2 id="vTitle"></h2><div class="sub" id="vSub"></div></div>
-    <div class="tools"><a class="ext" id="vExt" target="_blank" rel="noopener" title="Open in the original PDF" aria-label="Open in the original PDF" hidden>↗</a><button class="x" id="vClose" aria-label="Close source panel">×</button></div>
+    <div class="tools"><button class="x back" id="vBack" type="button" aria-label="Back to all sources" title="All sources" hidden>←</button><a class="ext" id="vExt" target="_blank" rel="noopener" title="Open in the original PDF" aria-label="Open in the original PDF" hidden>↗</a><button class="x" id="vClose" aria-label="Close source panel">×</button></div>
   </div>
   <div class="dlg-body" id="vBody"></div>
 </aside>
@@ -589,8 +603,10 @@ function welcome(){
 
 /* ---------- viewer ---------- */
 let lastEvidence = {};
-function openEvidence(id, store){
+function openEvidence(id, store, turnKey){
   const e = store.find(x=>x.id===id); if(!e) return;
+  if (turnKey) panelTurn = turnKey;
+  $("#vBack").hidden = !panelTurn;
   $("#vTitle").textContent = `${e.file} — ${e.where}`;
   $("#vSub").textContent = e.authority + (/SOP/.test(e.authority) ? " · applies to that US workshop only" : "");
   const ext = $("#vExt"); ext.hidden = !e.url; if (e.url) ext.href = e.url;
@@ -606,6 +622,40 @@ function openEvidence(id, store){
   const first = $("#vBody .mark");
   if (first) { const im = $("#vBody img"); const go = ()=>first.scrollIntoView({block:"center"}); im.complete ? go() : im.addEventListener("load", go, {once:true}); }
 }
+// The panel shows either the list of sources for one answer, or one source page.
+let panelTurn = null;
+function latestTurn(){
+  const ms = [...chat.querySelectorAll(".msg.bot[data-turn]")].filter(m=>lastEvidence[m.dataset.turn]);
+  return ms.length ? ms[ms.length-1].dataset.turn : null;
+}
+function turnInfo(key){
+  const i = key ? +key.split("-").pop() : -1;
+  const t = cur && cur.turns[i];
+  return {ev: lastEvidence[key] || [], cited: (t && t.cited) || [], q: t ? t.q : ""};
+}
+function showSourceList(key){
+  panelTurn = key;
+  const {ev, cited, q} = turnInfo(key);
+  $("#vTitle").textContent = "Sources";
+  $("#vSub").textContent = q ? `For: ${q.slice(0,90)}` : "";
+  $("#vExt").hidden = true; $("#vBack").hidden = true;
+  if (!ev.length){
+    $("#vBody").innerHTML = `<p class="pempty">Ask a question and the pages Binder used will appear here. Click any source to see the page with the lines highlighted.</p>`;
+  } else {
+    const row = e=>{ const d = DOCS[e.file]||{}; return `<button class="prow" data-pe="${e.id}"><span class="cite ${d.cls==="derived"?"derived":""}">${e.id}</span><div><b>${esc(e.file)}</b>, ${esc(e.where)}<small>${esc(e.text.replace(/\s+/g," ").slice(0,140))}…</small></div></button>`; };
+    const used = ev.filter(e=>cited.includes(e.id)), other = ev.filter(e=>!cited.includes(e.id));
+    $("#vBody").innerHTML = (used.length ? `<div class="plist-h">Used in the answer (${used.length})</div>${used.map(row).join("")}` : "")
+      + (other.length ? `<div class="plist-h">Also found (${other.length})</div>${other.map(row).join("")}` : "");
+  }
+  $("#vBody").scrollTop = 0;
+  openPanel();
+}
+$("#vBody").addEventListener("click", ev=>{
+  const r = ev.target.closest("[data-pe]"); if (!r) return;
+  openEvidence(r.dataset.pe, turnInfo(panelTurn).ev, panelTurn);
+});
+$("#vBack").onclick = ()=>showSourceList(panelTurn);
+$("#panelBtn").onclick = ()=>showSourceList(latestTurn());
 function openPanel(){
   const v = $("#viewer"); v.classList.add("open"); v.setAttribute("aria-hidden","false");
   document.body.classList.add("panel-open");
@@ -623,7 +673,7 @@ chat.addEventListener("click", ev=>{
   const msg = c.closest(".msg");
   document.querySelectorAll(".cite.on").forEach(x=>x.classList.remove("on"));
   if (c.classList.contains("cite")) c.classList.add("on");
-  openEvidence(c.dataset.e, lastEvidence[msg.dataset.turn] || []);
+  openEvidence(c.dataset.e, lastEvidence[msg.dataset.turn] || [], msg.dataset.turn);
 });
 
 
@@ -990,6 +1040,7 @@ async function ask(question){
     Object.assign(conv.turns[i], {text, evidence, cited:done.cited, figures:done.figures, error, notes:done.notes||[]});
     body.innerHTML = answerHtml(conv.turns[i]);
     pullBinders(evidence, done.cited);
+    if ($("#viewer").classList.contains("open") && $("#vBack").hidden) showSourceList(turn);   // sources panel follows the newest answer
     history = turnsToHistory(conv.turns);
     Store.saveChat(conv).then(refreshSaved).catch(()=>{ body.insertAdjacentHTML("beforeend", `<p class="save-note">Not saved to history (couldn't reach the database).</p>`); });
   } catch (err){
