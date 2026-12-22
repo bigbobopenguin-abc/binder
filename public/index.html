@@ -117,6 +117,7 @@ details.sources summary{cursor:pointer;color:var(--ink-2);font-weight:500}
 form{max-width:760px;margin:0 auto;display:flex;align-items:flex-end;gap:8px;border:1px solid #CFD1CE;border-radius:18px;background:#fff;padding:8px 8px 8px 16px;box-shadow:0 4px 18px rgba(0,0,0,.06)}
 form:focus-within{border-color:var(--ink)}
 #ask{padding-left:8px}
+#ask.drop{border:2px dashed var(--ink);background:#FFF8DD}
 .attach{flex:none;width:40px;height:40px;border-radius:12px;border:0;background:transparent;color:var(--ink-2);display:grid;place-items:center}
 .attach:hover{background:var(--bubble)}
 .mic.on{background:var(--red);color:#fff;animation:micpulse 1.2s ease-in-out infinite;box-shadow:0 0 0 calc(var(--lvl,0) * 10px) rgba(215,55,43,.25);transition:box-shadow .08s linear}
@@ -581,7 +582,7 @@ header h1,.w-title,.p-title,.side-brand,.p-brand,.pform h2{font-family:var(--ste
     <span class="v-hint">tap the mic to stop</span>
   </div>
   <form id="ask">
-    <button class="attach" id="attach" type="button" aria-label="Add a photo of your printer or print" title="Add a photo (up to 3)">
+    <button class="attach" id="attach" type="button" aria-label="Add a photo of your printer or print" title="Add a photo (up to 3), or paste one with Ctrl+V">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>
     </button>
     <input type="file" id="photoInput" accept="image/*" multiple hidden>
@@ -1178,6 +1179,27 @@ $("#photoInput").addEventListener("change", async ev=>{
   }
   ev.target.value = ""; renderShots(); q.focus();
 });
+// Paste (Ctrl/Cmd+V) or drop an image straight into Binder, no saving needed.
+async function addPhotoFiles(files){
+  const imgs = [...files].filter(f=>f && f.type && f.type.startsWith("image/"));
+  if (!imgs.length) return false;
+  if (photos.length >= MAX_PHOTOS){ flashNote(`Up to ${MAX_PHOTOS} photos per question`); return true; }
+  for (const f of imgs.slice(0, MAX_PHOTOS - photos.length)){ try { photos.push(await shrink(f)); } catch {} }
+  renderShots(); q.focus(); return true;
+}
+function flashNote(t){ const n = document.createElement("span"); n.className = "shot-note"; n.textContent = t; const box = $("#shots"); box.hidden = false; box.appendChild(n); setTimeout(()=>{ n.remove(); renderShots(); }, 1800); }
+document.addEventListener("paste", ev=>{
+  if (document.body.dataset.screen !== "app" || busy) return;
+  const files = [...(ev.clipboardData?.items || [])].filter(i=>i.kind==="file").map(i=>i.getAsFile());
+  if (files.some(f=>f && f.type.startsWith("image/"))){ ev.preventDefault(); addPhotoFiles(files); }
+});
+const dropZone = $("#ask");
+["dragenter","dragover"].forEach(t=>dropZone.addEventListener(t, ev=>{
+  if (![...(ev.dataTransfer?.types||[])].includes("Files")) return;
+  ev.preventDefault(); dropZone.classList.add("drop");
+}));
+["dragleave","drop"].forEach(t=>dropZone.addEventListener(t, ()=>dropZone.classList.remove("drop")));
+dropZone.addEventListener("drop", ev=>{ if (!busy && ev.dataTransfer?.files?.length){ ev.preventDefault(); addPhotoFiles(ev.dataTransfer.files); } });
 $("#shots").addEventListener("click", ev=>{ const b = ev.target.closest("[data-rm]"); if (b){ photos.splice(+b.dataset.rm, 1); renderShots(); } });
 
 /* ---------- speech to text ---------- */
