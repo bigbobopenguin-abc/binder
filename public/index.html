@@ -35,6 +35,8 @@ h1{font:700 52px/0.95 var(--display);letter-spacing:.01em;margin:0;text-transfor
 .binder.active{transform:translateY(-22px)}
 .binder.sop{background:linear-gradient(90deg,#B92E24,var(--red) 50%,#B92E24)}
 .binder.derived{background:linear-gradient(90deg,#2E3A33,#3B4A41 50%,#2E3A33)}
+.binder.kb{background:linear-gradient(90deg,#1F4E86,#2A64A8 50%,#1F4E86)}
+.binder.kb .kind{color:#D6E6FA}
 .binder .kind{font:700 11px var(--display);letter-spacing:.12em;color:#C9CDD0}
 .binder.sop .kind{color:#FFD9D5}
 .binder .label{margin-top:8px;width:58px;height:128px;background:var(--label);border-radius:3px;display:flex;align-items:center;justify-content:center}
@@ -194,6 +196,11 @@ body.panel-open .dock{right:var(--panel-w)}
   .binder .label span{font-size:12px}
   .binder .ring{width:16px;height:16px;margin-top:9px}
   .binder .tabs{right:-8px}
+  .shelf{gap:6px;padding:0}
+  .binder{width:52px;padding-left:6px;padding-right:6px}
+  .binder .label{width:36px}
+  .binder .label span{font-size:11px}
+  .binder .kind{font-size:9px;letter-spacing:.06em}
   .msg{gap:10px}
   .avatar{width:30px;height:30px}
   .bubble{padding:12px 14px}
@@ -264,6 +271,12 @@ const DOCS = {
     url:"https://bpb-us-e1.wpmucdn.com/sites.psu.edu/dist/4/99784/files/2024/01/PrusaMK4_SOP.pdf"},
   "MK4_Quick_Guide_Derived.docx": {short:"Quick guide", kind:"DOCX", cls:"derived", label:["Quick","Guide"],
     about:"Short Word guide our team made from the handbook, with page references. Used to test Word files."},
+  "Prusa_KB_Regular_Maintenance_MK4.pdf": {short:"KB maintenance", kind:"PDF", cls:"kb", label:["KB","Maintain"],
+    about:"Prusa Knowledge Base article “Regular printer maintenance (MK4/S, MK3.9/S)”, saved as a 4-page PDF on 22 Dec 2026.",
+    url:"https://help.prusa3d.com/article/regular-printer-maintenance-mk4-s-mk3-9-s_419000"},
+  "Prusa_KB_Layer_Shifting.pdf": {short:"KB layer shift", kind:"PDF", cls:"kb", label:["KB","Layer shift"],
+    about:"Prusa Knowledge Base article “Layer shifting”, saved as a 10-page PDF on 22 Dec 2026. It covers several Prusa printers; Binder says when a step is for another model.",
+    url:"https://help.prusa3d.com/article/layer-shifting_2020"},
   "MK4_Maintenance_Extract.xlsx": {short:"Maintenance", kind:"XLSX", cls:"derived", label:["Maint.","Sheet"],
     about:"Spreadsheet our team made from the handbook: seven maintenance entries with source pages. Used to test Excel files."},
 };
@@ -376,7 +389,7 @@ function addMsg(role, html){
 
 function welcome(){
   const chips = EXAMPLES.map(([t,s])=>`<button class="chip" data-q="${esc(t)}">${esc(t)}<small>${esc(s)}</small></button>`).join("");
-  addMsg("bot", `<p><b>Hi, I'm Binder.</b> I answer questions about the Prusa MK4 using the 4 documents on the shelf.</p>
+  addMsg("bot", `<p><b>Hi, I'm Binder.</b> I answer questions about the Prusa MK4 using the 6 documents on the shelf.</p>
   <ol><li><b>Ask</b> in your own words.</li><li><b>I find</b> the right pages. Those binders slide out, with red tabs for the pages.</li>
   <li><b>I answer</b> with the source next to each fact, like <span class="cite">Handbook · p. 59</span>, plus any picture that helps. Click a source to see the page.</li></ol>
   <p>If the documents disagree or don't cover your question, I'll say so instead of guessing.</p>
@@ -536,7 +549,7 @@ fetch("/api/status").then(r=>r.json()).then(s=>{
   const picked = s.retrieval_evaluated === s.retrieval ? " · picked by evaluation" : "";
   $("#sideFoot").innerHTML = `<div><b>Search:</b> ${esc(MODE_NAMES[s.retrieval]||s.retrieval)}${picked}</div>
     <div><b>Answers:</b> ${s.llm ? esc(s.model) : "off (passages only)"}</div>
-    <div>${s.passages} passages · 4 documents</div>`;
+    <div>${s.passages} passages · 6 documents</div>`;
 }).catch(()=>{});
 </script>
 </body>

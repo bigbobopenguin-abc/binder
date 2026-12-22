@@ -1,14 +1,14 @@
 {
  "chosen": null,
  "k": 5,
- "questions": 32,
+ "questions": 40,
  "embedding_model": null,
  "results": {
   "bm25": {
-   "hit_at_5": 0.875,
-   "mrr": 0.627,
-   "hit_at_5_direct": 0.9,
-   "hit_at_5_paraphrase": 0.818
+   "hit_at_5": 0.825,
+   "mrr": 0.619,
+   "hit_at_5_direct": 0.917,
+   "hit_at_5_paraphrase": 0.667
   }
  },
  "per_question": [
@@ -40,7 +40,7 @@
   {
    "question": "Can I use acetone on the satin sheet?",
    "type": "direct",
-   "bm25": 4
+   "bm25": 5
   },
   {
    "question": "What voltage does the printer need?",
@@ -70,12 +70,12 @@
   {
    "question": "How do I lubricate the bearings?",
    "type": "direct",
-   "bm25": 3
+   "bm25": 1
   },
   {
    "question": "How do I check the belt tension?",
    "type": "direct",
-   "bm25": 1
+   "bm25": 3
   },
   {
    "question": "What is the print volume of the MK4?",
@@ -120,7 +120,7 @@
   {
    "question": "My print won't stay stuck to the bed",
    "type": "paraphrase",
-   "bm25": 5
+   "bm25": null
   },
   {
    "question": "The first layer looks squashed or too high",
@@ -155,12 +155,12 @@
   {
    "question": "The fan keeps giving an error",
    "type": "paraphrase",
-   "bm25": 4
+   "bm25": 5
   },
   {
    "question": "What should I do after the print is done before touching it?",
    "type": "paraphrase",
-   "bm25": 5
+   "bm25": null
   },
   {
    "question": "Can I print from an SD card?",
@@ -170,7 +170,47 @@
   {
    "question": "Does the extruder gear need oil?",
    "type": "paraphrase",
+   "bm25": 2
+  },
+  {
+   "question": "Why are the layers of my print shifted sideways?",
+   "type": "paraphrase",
    "bm25": 1
+  },
+  {
+   "question": "How tight should the belts be?",
+   "type": "direct",
+   "bm25": 1
+  },
+  {
+   "question": "How do I check the motor pulley set screws?",
+   "type": "direct",
+   "bm25": 1
+  },
+  {
+   "question": "How do I clean the hotend?",
+   "type": "direct",
+   "bm25": 2
+  },
+  {
+   "question": "What tools do I need for regular maintenance?",
+   "type": "direct",
+   "bm25": 1
+  },
+  {
+   "question": "What should I check every year?",
+   "type": "paraphrase",
+   "bm25": 5
+  },
+  {
+   "question": "Can I clean the steel sheet with window cleaner?",
+   "type": "paraphrase",
+   "bm25": 1
+  },
+  {
+   "question": "My print moved halfway through",
+   "type": "paraphrase",
+   "bm25": null
   }
  ]
 }

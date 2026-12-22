@@ -149,6 +149,13 @@
       60,
       61
      ]
+    },
+    {
+     "file": "Prusa_KB_Regular_Maintenance_MK4.pdf",
+     "pages": [
+      1,
+      3
+     ]
     }
    ],
    "type": "direct"
@@ -426,6 +433,142 @@
      "file": "MK4_Handbook_1.02.pdf",
      "pages": [
       61
+     ]
+    }
+   ],
+   "type": "paraphrase"
+  },
+  {
+   "question": "Why are the layers of my print shifted sideways?",
+   "expected": [
+    {
+     "file": "Prusa_KB_Layer_Shifting.pdf",
+     "pages": [
+      1,
+      2
+     ]
+    },
+    {
+     "file": "MK4_Handbook_1.02.pdf",
+     "pages": [
+      64
+     ]
+    }
+   ],
+   "type": "paraphrase"
+  },
+  {
+   "question": "How tight should the belts be?",
+   "expected": [
+    {
+     "file": "Prusa_KB_Layer_Shifting.pdf",
+     "pages": [
+      5,
+      6
+     ]
+    },
+    {
+     "file": "Prusa_KB_Regular_Maintenance_MK4.pdf",
+     "pages": [
+      3
+     ]
+    },
+    {
+     "file": "MK4_Handbook_1.02.pdf",
+     "pages": [
+      64
+     ]
+    }
+   ],
+   "type": "direct"
+  },
+  {
+   "question": "How do I check the motor pulley set screws?",
+   "expected": [
+    {
+     "file": "Prusa_KB_Layer_Shifting.pdf",
+     "pages": [
+      2,
+      3,
+      5,
+      7,
+      8
+     ]
+    }
+   ],
+   "type": "direct"
+  },
+  {
+   "question": "How do I clean the hotend?",
+   "expected": [
+    {
+     "file": "Prusa_KB_Regular_Maintenance_MK4.pdf",
+     "pages": [
+      1
+     ]
+    },
+    {
+     "file": "MK4_Handbook_1.02.pdf",
+     "pages": [
+      62
+     ]
+    }
+   ],
+   "type": "direct"
+  },
+  {
+   "question": "What tools do I need for regular maintenance?",
+   "expected": [
+    {
+     "file": "Prusa_KB_Regular_Maintenance_MK4.pdf",
+     "pages": [
+      1
+     ]
+    }
+   ],
+   "type": "direct"
+  },
+  {
+   "question": "What should I check every year?",
+   "expected": [
+    {
+     "file": "Prusa_KB_Regular_Maintenance_MK4.pdf",
+     "pages": [
+      4
+     ]
+    }
+   ],
+   "type": "paraphrase"
+  },
+  {
+   "question": "Can I clean the steel sheet with window cleaner?",
+   "expected": [
+    {
+     "file": "Prusa_KB_Regular_Maintenance_MK4.pdf",
+     "pages": [
+      2
+     ]
+    },
+    {
+     "file": "MK4_Handbook_1.02.pdf",
+     "pages": [
+      10,
+      58
+     ]
+    }
+   ],
+   "type": "paraphrase"
+  },
+  {
+   "question": "My print moved halfway through",
+   "expected": [
+    {
+     "file": "Prusa_KB_Layer_Shifting.pdf",
+     "pages": [
+      1,
+      2,
+      4,
+      6
      ]
     }
    ],

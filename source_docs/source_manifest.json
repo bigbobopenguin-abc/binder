@@ -14,5 +14,21 @@
     "sha256": "0e1e49436b06582e86bcf813316d70a040e76d517f1e8f059e0b9cee63aa61f0",
     "accessed": "2026-12-12",
     "provenance": "Original public document; pinned historical version, not asserted current."
+  },
+  {
+    "filename": "Prusa_KB_Regular_Maintenance_MK4.pdf",
+    "url": "https://help.prusa3d.com/article/regular-printer-maintenance-mk4-s-mk3-9-s_419000",
+    "pages": 4,
+    "sha256": "cded15ea96c206b83d02bd75c824189337ec5183a8a5403b1ea106a94e39bce4",
+    "accessed": "2026-12-22",
+    "provenance": "Prusa Knowledge Base web article, saved as PDF (article text and images only; site menus and comments left out). \u00a9 Prusa Research a.s."
+  },
+  {
+    "filename": "Prusa_KB_Layer_Shifting.pdf",
+    "url": "https://help.prusa3d.com/article/layer-shifting_2020",
+    "pages": 10,
+    "sha256": "f76098e9dc35b3a668fa52766c1aba310be51a6ab29415fd223177c8f3faa3df",
+    "accessed": "2026-12-22",
+    "provenance": "Prusa Knowledge Base web article, saved as PDF (article text and images only; site menus and comments left out). \u00a9 Prusa Research a.s."
   }
 ]

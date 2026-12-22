@@ -34,6 +34,8 @@ AUTHORITY = {
     "PrusaMK4_SOP.pdf": "site SOP (Penn State Abington, USA)",
     "MK4_Quick_Guide_Derived.docx": "team-made extract of the handbook",
     "MK4_Maintenance_Extract.xlsx": "team-made extract of the handbook",
+    "Prusa_KB_Regular_Maintenance_MK4.pdf": "manufacturer help article (Prusa Knowledge Base)",
+    "Prusa_KB_Layer_Shifting.pdf": "manufacturer help article (Prusa Knowledge Base, several printer models)",
 }
 
 CHUNK_CHARS = 1100

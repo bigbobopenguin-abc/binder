@@ -1,7 +1,8 @@
 # Binder
 
-A chatbot that answers questions about the Original Prusa MK4 from four documents:
-the manufacturer handbook (PDF), a site SOP (PDF), a quick guide (DOCX) and a
+A chatbot that answers questions about the Original Prusa MK4 from six documents:
+the manufacturer handbook (PDF), two Prusa Knowledge Base articles saved as PDF
+(regular maintenance, layer shifting), a site SOP (PDF), a quick guide (DOCX) and a
 maintenance sheet (XLSX). Each answer shows the file and page next to every fact.
 Clicking a source opens that page with the lines Binder used highlighted.
 
@@ -74,7 +75,7 @@ you have permission to publish them.
 | `AZURE_OPENAI_API_KEY` | — | Key of your Foundry / Azure OpenAI resource (server only) |
 | `AZURE_OPENAI_ENDPOINT` | — | e.g. `https://your-resource.openai.azure.com` |
 | `AZURE_OPENAI_DEPLOYMENT` | `gpt-5.4-mini` | Deployment name of the chat model |
-| `AZURE_OPENAI_EMBED_DEPLOYMENT` | `text-embedding-3-small` | Deployment name of the embedding model |
+| `AZURE_OPENAI_EMBED_DEPLOYMENT` | `text-embedding-3-large` | Deployment name of the embedding model |
 | `BINDER_RETRIEVAL` | from evaluation | Force `bm25`, `semantic` or `hybrid` |
 | `BINDER_EFFORT` | `low` | Reasoning effort; `low` keeps replies fast |
 | `BINDER_ACCESS_CODE` | empty | Shared password for asking questions |
