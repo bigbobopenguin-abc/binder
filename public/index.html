@@ -26,7 +26,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 /* ---------- header + shelf ---------- */
 header{background:var(--yellow);position:relative;padding:28px 16px 0}
-@media (min-width:1101px){body[data-screen="app"] header{padding-right:110px}}
+@media (min-width:1101px){body[data-screen="app"] header .head{padding-right:90px}}
 .head{max-width:1000px;margin:0 auto;display:flex;justify-content:space-between;gap:24px;align-items:flex-start;flex-wrap:wrap}
 h1{font:700 52px/0.95 var(--display);letter-spacing:.01em;margin:0;text-transform:uppercase}
 .tag{margin:8px 0 0;max-width:470px;font-size:17px;color:#2b2610}
@@ -48,6 +48,7 @@ h1{font:700 52px/0.95 var(--display);letter-spacing:.01em;margin:0;text-transfor
 .binder .tabs{position:absolute;right:-12px;top:20px;display:flex;flex-direction:column;gap:4px;pointer-events:none}
 .binder .tabs i{font:700 11px var(--display);font-style:normal;background:var(--red);color:#fff;padding:2px 6px;border-radius:0 4px 4px 0;box-shadow:0 1px 2px rgba(0,0,0,.25);animation:pop .3s ease both}
 @keyframes pop{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+header .hazard{margin:0 -16px}
 .hazard{height:14px;background:repeating-linear-gradient(-45deg,var(--ink) 0 12px,var(--yellow) 12px 24px)}
 
 .docinfo{max-width:760px;margin:0 auto;padding:0 16px}
