@@ -1065,7 +1065,7 @@ function renderSide(){
   const where = Store.remote ? "Saved for your team" : "Saved in this browser";
   if (!items.length){ list.innerHTML = `<div class="side-h">History</div><p class="side-empty">Questions you ask will be saved here.</p>`; return; }
   list.innerHTML = `<div class="side-h" title="${where}">History</div>` + items.map(c=>{
-    const qs = (cur && c.id===cur.id) ? cur.turns.map(t=>t.q) : c.questions;
+    const qs = ((cur && c.id===cur.id) ? cur.turns.map(t=>t.q) : c.questions).map(x=>x===PHOTO_ONLY ? "📷 Photo" : x);
     const isCur = cur && c.id===cur.id, more = qs.length - 1;
     const open = openConvs.has(c.id) || (isCur && !openConvs.has("-"+c.id));
     return `<div class="conv${isCur ? " cur" : ""}${open ? "" : " shut"}">
@@ -1106,7 +1106,7 @@ async function openSaved(cid, index){
     chat.innerHTML = ""; lastEvidence = {}; closePanel();
     welcome(); setStatusLine();
     c.turns.forEach((t,i)=>{
-      addMsg("user", (t.photos ? `<span class="photo-tag">📷 ${t.photos} photo${t.photos>1?"s":""} (not saved)</span><br>` : "") + esc(t.q), true).dataset.turn = cid+"-"+i;
+      addMsg("user", (t.photos ? `<span class="photo-tag">📷 ${t.photos} photo${t.photos>1?"s":""} (not saved)</span><br>` : "") + (t.q === PHOTO_ONLY ? "" : esc(t.q)), true).dataset.turn = cid+"-"+i;
       const m = addMsg("bot", answerHtml(t), true); m.dataset.turn = cid+"-"+i; lastEvidence[m.dataset.turn] = t.evidence;
     });
     const last = c.turns[c.turns.length-1]; if (last) pullBinders(last.evidence, last.cited);
@@ -1151,6 +1151,7 @@ $("#sideScrim").onclick = closeSide;
 // Photos are shrunk in the browser (longest side 1280 px, JPEG) so three fit in one request.
 // They are sent with the question but never saved to the database.
 let photos = [];
+const PHOTO_ONLY = "Here is a photo of my printer or print. What does it show, and does anything look wrong?";
 const MAX_PHOTOS = 3;
 function shrink(file){
   return new Promise((resolve, reject)=>{
@@ -1276,19 +1277,19 @@ $("#shots").addEventListener("click", ev=>{ const b = ev.target.closest("[data-r
 async function ask(question){
   question = question.trim();
   const imgs = photos.slice();
-  if (!question && imgs.length) question = "What went wrong here, and how do I fix it?";
+  if (!question && imgs.length) question = PHOTO_ONLY;   // photo sent on its own: ask neutrally, show no text
   if (!question || busy || !me) return;
   send.classList.remove("fly"); void send.offsetWidth; send.classList.add("fly");
   busy = true; send.disabled = true; q.value = ""; grow(); q.placeholder = "Ask, or add a photo";
   photos = []; renderShots();
   const conv = cur, i = conv.turns.length, turn = conv.id + "-" + i;
   const thumbs = imgs.length ? `<div class="uphotos">${imgs.map((src,j)=>`<img src="${src}" alt="Your photo ${j+1}">`).join("")}</div>` : "";
-  addMsg("user", thumbs + esc(question)).dataset.turn = turn;
+  addMsg("user", thumbs + (question === PHOTO_ONLY ? "" : esc(question))).dataset.turn = turn;
   const m = addMsg("bot", imgs.length
     ? `<span class="status">Looking at your photo${imgs.length>1?"s":""}…</span> <span class="typing" aria-label="Binder is looking"><i></i><i></i><i></i></span>`
     : `<span class="typing" aria-label="Binder is searching"><i></i><i></i><i></i></span>`);
   m.dataset.turn = turn;
-  if (!conv.title) conv.title = question.slice(0,200);
+  if (!conv.title) conv.title = question === PHOTO_ONLY ? "📷 Photo" : question.slice(0,200);
   conv.turns.push({q:question, text:"", evidence:[], cited:[], figures:[], error:"", mode:"", photos:imgs.length, seen:""});
   renderSide();
   const body = m.querySelector(".body");
